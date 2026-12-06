@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner's manual · Lantern</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .toc { columns: 2; column-gap: 24px; padding-left: 20px; margin: 8px 0 0; }
+  @media (max-width: 520px) { .toc { columns: 1; } }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 4px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 13.5px; }
+  code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 14px; }
+  code { background: var(--chip); border-radius: 6px; padding: 1px 5px; }
+  pre { background: var(--chip); border-radius: 10px; padding: 10px 12px; overflow-x: auto; white-space: pre-wrap; }
+  h2 { scroll-margin-top: 70px; border-top: 1px solid var(--line); padding-top: 18px; margin-top: 28px; }
+  h3 { font-size: 16.5px; margin: 18px 0 6px; }
+  .quick li { margin: 6px 0; }
+  .admin { border-left: 4px solid var(--accent); padding-left: 12px; }
+  @media print {
+    header.top, footer, .noprint { display: none !important; }
+    body { background: #fff; color: #000; font-size: 11.5pt; }
+    .wrap { max-width: none; padding: 0; }
+    .card { box-shadow: none; border-color: #bbb; break-inside: avoid; }
+    h2 { break-before: page; border-top: 0; }
+    h2.first { break-before: avoid; }
+    a { color: #000; text-decoration: none; }
+    code, pre { background: #f1f1f1; }
+    table { font-size: 10pt; }
+    tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="/"><span class="logo">L</span>Lantern</a><span class="where">Owner's manual</span></header>
+<main class="wrap">
+  <h1>Lantern owner's manual</h1>
+  <p class="lead">How to use, look after, fix, change and rebuild this box. Written for this exact box (Raspberry Pi 5, set up November 2026). Keep a printed copy next to it.</p>
+
+  <div class="card quick">
+    <h3 style="margin-top:0">The 30-second version</h3>
+    <ul>
+      <li><b>Turn on:</b> plug in USB-C power (5 V, 3 A or more). Ready in about 2 minutes.</li>
+      <li><b>Turn off:</b> press the <b>small button</b> on the Pi's edge once. Wait for the light to turn <b>red</b>, then unplug. <i>Don't just pull the plug.</i></li>
+      <li><b>Connect:</b> join the Wi-Fi <b>Lantern</b> (open, no password). The home page pops up. Tap <b>Done</b>, then open <b>Safari/Chrome</b> at <b>10.42.0.1</b>.</li>
+      <li><b>Can't see the Wi-Fi?</b> Wait 20 minutes (it refreshes itself). Still not there? Turn the box off and on.</li>
+      <li><b>Something broken?</b> Turn it off and on first. It fixes most problems. Then see <a href="#fix">Fixing problems</a>.</li>
+    </ul>
+  </div>
+
+  <p class="noprint"><a class="btn" href="/technical/lantern-owners-manual.pdf">📄 Printable PDF of this manual</a></p>
+
+  <h3>Contents</h3>
+  <ol class="toc">
+    <li><a href="#use">Everyday use</a></li>
+    <li><a href="#care">Looking after it</a></li>
+    <li><a href="#fix">Fixing problems</a></li>
+    <li><a href="#admin">Admin access</a></li>
+    <li><a href="#health">Health check</a></li>
+    <li><a href="#change">Making changes</a></li>
+    <li><a href="#backup">Backup and recovery</a></li>
+    <li><a href="#rebuild">Rebuilding from scratch</a></li>
+    <li><a href="#ref">Reference</a></li>
+  </ol>
+
+  <!-- ===================================================================== -->
+  <h2 id="use" class="first">1. Everyday use</h2>
+  <h3>Connecting a phone or laptop</h3>
+  <ol>
+    <li>Join the Wi-Fi network <b>Lantern</b>. It has no password. The phone will say "No Internet Connection". That's expected.</li>
+    <li>A "sign in" window pops up with the Lantern home page. After a few seconds its button changes to <b>Done</b>. Tap it: you stay connected.</li>
+    <li>Open <b>Safari</b> or <b>Chrome</b> and go to <b>10.42.0.1</b>. Any web address works too; they all lead to the box. Use the real browser: photo upload doesn't work in the small sign-in window.</li>
+    <li>While on Lantern, other apps have no internet. Switch Wi-Fi off when you're done.</li>
+  </ol>
+  <p class="small muted">Range: one room to a small house (2.4 GHz). Many phones can connect at once; the AI answers one question at a time and others wait in line.</p>
+
+  <h3>What's on the home page</h3>
+  <table>
+    <tr><th>Section</th><th>What it does</th><th>Tips</th></tr>
+    <tr><td><b>Ask</b></td><td>Searches the library and writes a short answer with numbered sources.</td><td>Text: ~40 s. Photo: ~60 s. Always check the sources. The AI can be wrong, especially about plants, mushrooms and injuries in photos.</td></tr>
+    <tr><td><b>Library</b></td><td>62 collections: Wikipedia, medical (MDWiki, MedlinePlus), FEMA Ready.gov, US Army manuals, iFixit, Q&amp;A sites, textbooks, technical wikis.</td><td>Each collection has its own search box. Works like a normal website.</td></tr>
+    <tr><td><b>Routes</b></td><td>Car, walking and bike directions within <b>California</b>.</td><td>Type a town or "nearest hospital", "gas", "fire station", "water", "campground". Or tap the map. Roads may be damaged after a disaster.</td></tr>
+    <tr><td><b>US map</b></td><td>Offline map of the whole United States.</td><td>View only (no directions outside California).</td></tr>
+    <tr><td><b>California guides</b></td><td>Official PDFs: earthquake (Central Coast), wildfire, tsunami, poison oak, vegetable gardening, backyard chickens.</td><td>Also used by Ask.</td></tr>
+    <tr><td><b>Technical guides</b> (<code>/technical/</code>)</td><td>Long-distance Wi-Fi book; Hodgdon, Alliant and Vihtavuori reloading manuals; this manual.</td><td>The AI never quotes powder charges. It points to the manual page.</td></tr>
+  </table>
+
+  <h3>Photos</h3>
+  <ul>
+    <li>Use <b>📷 Take photo</b>, or <b>🖼️ Choose photo</b> for a photo already on the phone.</li>
+    <li><b>iPhone photos stored only in iCloud can't be used</b> (they need internet to download). Take a new photo, or pick a recent one. To make older photos work offline: iPhone Settings → Photos → <i>Download and Keep Originals</i>.</li>
+    <li>Photo identification is a first guess, not a diagnosis. Never eat a wild plant or mushroom, or treat an injury, based on it.</li>
+  </ul>
+
+  <!-- ===================================================================== -->
+  <h2 id="care">2. Looking after it</h2>
+  <ul>
+    <li><b>Power:</b> a 5 V USB-C supply of 3 A or more. The Dell laptop charger it was set up with works; the official Raspberry Pi 27 W supply is ideal. A laptop's USB-C port is <b>not</b> enough (it caused crashes during setup). A USB power bank of 20 W+ works for a few hours.</li>
+    <li><b>Air:</b> the fan must breathe. Don't cover the box. The AI makes it warm (up to ~70 °C inside, which is normal).</li>
+    <li><b>Shut down properly:</b> press the power button once and wait for the red light. Pulling the plug while it's writing can damage the memory card.</li>
+    <li><b>Keep it dry and cool.</b> A closed metal box (e.g. ammo can) protects it from water and EMP when stored. Store with a spare copy of the memory card (see <a href="#backup">Backup</a>).</li>
+    <li><b>Clock:</b> without internet the clock resets after a power cut (no clock battery fitted). It doesn't affect anything important. An official Pi RTC battery (~$5) fixes it.</li>
+  </ul>
+
+  <!-- ===================================================================== -->
+  <h2 id="fix">3. Fixing problems</h2>
+  <p>First try: <b>turn the box off and on</b> (button → red light → unplug → wait 10 s → plug in → wait 2 min). Everything starts by itself.</p>
+  <table>
+    <tr><th>Problem</th><th>Likely cause</th><th>What to do</th></tr>
+    <tr><td>Lantern Wi-Fi not listed</td><td>The Wi-Fi chip went quiet (known issue with this Pi's built-in Wi-Fi).</td><td>Wait up to 20 min (it refreshes itself when nobody's connected). Else restart the box. Admin: <code>sudo prepper-restart hotspot</code>.</td></tr>
+    <tr><td>Phone keeps dropping back to the Wi-Fi list</td><td>The sign-in window was closed before it said Done.</td><td>Forget the network, rejoin, wait for <b>Done</b>, tap it, then use Safari/Chrome.</td></tr>
+    <tr><td>Home page doesn't appear</td><td>Phone didn't detect the sign-in page.</td><td>Open Safari/Chrome and type <b>10.42.0.1</b>.</td></tr>
+    <tr><td>Status lights on the home page are red</td><td>That part is starting or has stopped.</td><td>Wait 1 minute after power-on (the AI takes ~30 s). Still red: restart the box.</td></tr>
+    <tr><td>Ask says "You're number N in line"</td><td>Someone else's question is being answered.</td><td>Normal: each answer takes 30–60 s.</td></tr>
+    <tr><td>Ask is very slow (2+ min)</td><td>First question after power-on, or box too hot.</td><td>First question loads search indexes (~1 min). Check the fan/airflow.</td></tr>
+    <tr><td>"That photo didn't come through"</td><td>iCloud-only photo.</td><td>Take a new photo instead.</td></tr>
+    <tr><td>Photo upload does nothing</td><td>Using the small sign-in window.</td><td>Open Safari/Chrome at 10.42.0.1.</td></tr>
+    <tr><td>Routes: "No route found"</td><td>Point is outside California, or not near a road.</td><td>Pick a place from the list instead of tapping open country.</td></tr>
+    <tr><td>Library page won't load</td><td>Library service stopped.</td><td>Restart the box. Admin: <code>sudo prepper-restart library</code>.</td></tr>
+    <tr><td>Box doesn't start (no green light)</td><td>Power supply or cable.</td><td>Try another supply/cable (5 V 3 A+). Red light only = it's off: press the button.</td></tr>
+    <tr><td>Green light solid, nothing works after 5 min</td><td>Memory card problem.</td><td>Swap in the backup card (<a href="#backup">Backup</a>).</td></tr>
+  </table>
+
+  <!-- ===================================================================== -->
+  <h2 id="admin">4. Admin access (for fixing and changes)</h2>
+  <div class="admin">
+  <p>Admin access is a command line over <b>SSH</b>. For safety it works <b>only over an Ethernet cable</b>. It never works over the Lantern Wi-Fi (the firewall blocks it). Log in with the account <b>password</b> or the setup Mac's key.</p>
+  <ul>
+    <li><b>User:</b> <code>BOX_USER</code>. Hostname: <code>lantern</code>. Password: the one set in Raspberry Pi Imager during setup. <b>Write it down and keep it with the box.</b></li>
+    <li><b>Key (optional):</b> the setup Mac's <code>~/.ssh/id_ed25519</code> logs in without a password. Root can't log in directly, and a connection gets 3 password tries.</li>
+    <li><b>Through a router:</b> plug the Pi into the router, then <code>ssh BOX_USER@lantern.local</code> (or the IP shown in the router, e.g. <code>192.168.1.50</code>).</li>
+    <li><b>Directly, no router:</b> connect a laptop to the Pi with an Ethernet cable. Set the laptop's wired network to the manual address <code>192.168.250.20</code>, mask <code>255.255.255.0</code>. Then <code>ssh BOX_USER@192.168.250.10</code>.</li>
+    <li><b>Monitor and keyboard:</b> plug a screen into the micro-HDMI port next to USB-C, and a USB keyboard. Log in as <code>BOX_USER</code> with the account password (set in Raspberry Pi Imager during setup; this works even when SSH can't).</li>
+    <li>Admin commands use <code>sudo</code>, which asks for the account password.</li>
+    <li><b>Forgot the password?</b> Log in with the Mac's key and run <code>passwd</code>. Without either: take the card out, and on another Linux computer reset it (or restore the backup card).</li>
+  </ul>
+  </div>
+
+  <!-- ===================================================================== -->
+  <h2 id="health">5. Health check</h2>
+  <p>After logging in (above), run:</p>
+  <pre>prepper-status</pre>
+  <p>It checks every service, the AI model, routing, the library, the hotspot and connected phones, plus temperature, power, memory, disk space and Wi-Fi chip crashes in the last 24 hours. Red ✘ lines say what to do.</p>
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>sudo prepper-restart all</code></td><td>Restart everything (also: <code>web</code>, <code>library</code>, <code>ai</code>, <code>routing</code>, <code>hotspot</code>)</td></tr>
+    <tr><td><code>sudo systemctl poweroff</code> / <code>sudo systemctl reboot</code></td><td>Shut down / restart safely</td></tr>
+    <tr><td><code>journalctl -u prepper-llm -n 50</code></td><td>Recent log of one service (names in <a href="#ref">Reference</a>)</td></tr>
+    <tr><td><code>cat /srv/prepper/logs/wifi-watchdog.log</code></td><td>What the Wi-Fi watchdog did</td></tr>
+    <tr><td><code>/srv/prepper/ask/test_search.sh</code></td><td>Re-run the 37 test questions (search quality)</td></tr>
+  </table>
+
+  <!-- ===================================================================== -->
+  <h2 id="change">6. Making changes</h2>
+  <h3>Add a library (Kiwix .zim file)</h3>
+  <ol>
+    <li>Get the .zim from <code>library.kiwix.org</code> (when internet is available) onto a USB stick, or download it on the Pi.</li>
+    <li>Run <code>prepper-add-zim /path/to/file.zim</code> (add <code>--pdfs</code> if it contains PDFs, so Ask can search inside them). It checks space (keeps 2 GB free), copies, registers and restarts the library.</li>
+  </ol>
+  <h3>Remove a library</h3>
+  <pre>kiwix-manage /srv/prepper/library.xml show          # find its id
+kiwix-manage /srv/prepper/library.xml remove &lt;id&gt;
+rm /srv/prepper/zim/&lt;file&gt;.zim
+sudo prepper-restart library</pre>
+  <h3>Add your own PDFs (guides, manuals)</h3>
+  <p>Copy them into <code>/srv/prepper/california/</code> or <code>/srv/prepper/technical/</code>, then run <code>/srv/prepper/index/index_local_pdfs.py technical</code> (or <code>california</code>). Give them nice titles by adding to the list at the top of that script. Image-only (scanned) PDFs are read automatically with text recognition.</p>
+  <h3>Change the Wi-Fi name, or add a password</h3>
+  <pre>sudo nmcli con modify prepper-hotspot 802-11-wireless.ssid "NewName"
+# add a password (WPA2):
+sudo nmcli con modify prepper-hotspot wifi-sec.key-mgmt wpa-psk wifi-sec.psk "your-password"
+sudo prepper-restart hotspot</pre>
+  <h3>Update content when internet is back</h3>
+  <ul>
+    <li>Plug into a router with Ethernet. Newer .zim files: download from <code>library.kiwix.org</code>, add with <code>prepper-add-zim</code>, then remove the old version.</li>
+    <li>System updates: <code>sudo apt update &amp;&amp; sudo apt full-upgrade</code>. Afterwards run <code>prepper-status</code> and try Ask.</li>
+    <li><b>California roads:</b> needs about 5 GB of memory, so stop the AI first. <code>sudo systemctl stop prepper-llm prepper-routing</code>, download <code>california-latest.osm.pbf</code> from <code>download.geofabrik.de</code> into <code>/srv/prepper/osm/</code>, delete <code>/srv/prepper/routing/graph-california</code>, then in <code>/srv/prepper/routing/</code> run <code>java -Xmx5g -jar graphhopper-web-11.1.jar import config.yml</code> (~12 min) and <code>./build_places.py</code>. Delete the .pbf and run <code>sudo prepper-restart all</code>.</li>
+  </ul>
+  <h3>Change the AI's behaviour</h3>
+  <p>The instructions the AI follows (tone, safety rules) are the <code>SYSTEM</code> text near the top of <code>/srv/prepper/ask/app.py</code>. After editing: <code>sudo prepper-restart web</code>.</p>
+
+  <!-- ===================================================================== -->
+  <h2 id="backup">7. Backup and recovery</h2>
+  <ul>
+    <li>Everything (system, libraries, AI, routing, settings) lives on the 128 GB microSD card. <b>A copy of that card is the backup.</b></li>
+    <li><b>Best:</b> a second 128 GB microSD card (or larger), cloned from this one and stored separately. If the main card fails, power off, swap cards, power on.</li>
+    <li><b>To make a clone:</b> power off, take the card out, and on a computer use Raspberry Pi Imager or balenaEtcher ("clone"/"copy drive"), or on Linux/Mac <code>sudo dd</code>. The image is about 120 GB: it won't fit on the setup Mac (78 GB free), so clone card-to-card or to an external drive.</li>
+    <li>Make a new backup after any big change (new libraries, settings).</li>
+  </ul>
+
+  <!-- ===================================================================== -->
+  <h2 id="rebuild">8. Rebuilding from scratch</h2>
+  <p>If both cards are lost, the box can be rebuilt on a new 128 GB card with internet access, in about a day. The full record of every step, setting, file and decision is in <code>PLAN.md</code> (setup Mac: <code>Desktop/Lantern/</code>). Outline:</p>
+  <ol>
+    <li>Raspberry Pi Imager: Raspberry Pi OS Lite 64-bit; hostname <code>lantern</code>, user <code>BOX_USER</code>, SSH on, home Wi-Fi.</li>
+    <li>Install: <code>kiwix-tools aria2 nginx openjdk-21-jre-headless osmium-tool poppler-utils tesseract-ocr python3-venv python3-libzim python3-pil nftables sqlite3</code>; Python venv with <code>libzim fastapi uvicorn[standard] python-multipart httpx pillow-heif</code>.</li>
+    <li>Download the libraries in <code>zim-list.tsv</code> to <code>/srv/prepper/zim/</code> (checksum-verified metalinks) and the Gemma 4 E4B QAT model, vision file and MTP file to <code>/srv/prepper/models/</code>.</li>
+    <li>Build llama.cpp (<code>-DGGML_NATIVE=ON</code>), import California routing with GraphHopper 11.1, build the PDF and place indexes.</li>
+    <li>Copy back <code>/srv/prepper/ask</code>, <code>/srv/prepper/web</code>, <code>/srv/prepper/index/*.py</code>, <code>/srv/prepper/routing/*.py config.yml</code>, the systemd units, nginx site, firewall, hotspot and watchdog (all listed in <a href="#ref">Reference</a>). Keep a copy of these small files with the backup.</li>
+  </ol>
+
+  <!-- ===================================================================== -->
+  <h2 id="ref">9. Reference</h2>
+  <h3>Hardware and software</h3>
+  <table>
+    <tr><td>Hardware</td><td>Raspberry Pi 5, 8 GB, fan; 128 GB microSD; built-in Wi-Fi (CYW43455) as hotspot</td></tr>
+    <tr><td>System</td><td>Raspberry Pi OS Lite 64-bit (Debian 13 "trixie"); hostname <code>lantern</code>; user <code>BOX_USER</code></td></tr>
+    <tr><td>Library</td><td>kiwix-serve 3.7.0, 62 collections (~93 GB)</td></tr>
+    <tr><td>AI</td><td>llama.cpp (e0f884d) running Gemma 4 E4B QAT + vision + MTP speed-up, thinking off</td></tr>
+    <tr><td>Routing</td><td>GraphHopper 11.1 on OpenJDK 21, California (car, foot, bike)</td></tr>
+    <tr><td>Web</td><td>nginx 1.26 (only open port: 80), FastAPI backend</td></tr>
+  </table>
+  <h3>Services (start automatically)</h3>
+  <table>
+    <tr><th>Service</th><th>Does</th><th>Listens</th></tr>
+    <tr><td><code>nginx</code></td><td>Web server, single entry point, captive portal</td><td>:80</td></tr>
+    <tr><td><code>prepper-web</code></td><td>Ask, places, routes, map style, phone sign-in</td><td>127.0.0.1:8000</td></tr>
+    <tr><td><code>prepper-kiwix</code></td><td>Library (<code>/library/</code>)</td><td>127.0.0.1:8099</td></tr>
+    <tr><td><code>prepper-llm</code></td><td>AI model</td><td>127.0.0.1:8080</td></tr>
+    <tr><td><code>prepper-routing</code></td><td>Directions</td><td>127.0.0.1:8989</td></tr>
+    <tr><td><code>prepper-wifi</code></td><td>Starts the hotspot 20 s after boot; watchdog every 30 s</td><td>—</td></tr>
+    <tr><td><code>prepper-firewall</code></td><td>Wi-Fi may only reach web, DNS, DHCP</td><td>—</td></tr>
+  </table>
+  <h3>Network</h3>
+  <table>
+    <tr><td>Hotspot</td><td>SSID <b>Lantern</b>, open, 2.4 GHz channel 6, box at <b>10.42.0.1</b>; every web name resolves to the box</td></tr>
+    <tr><td>Ethernet</td><td>Gets an address from a router (DHCP) <i>and</i> always has <b>192.168.250.10</b> for direct cable access</td></tr>
+    <tr><td>SSH</td><td>Ethernet only (blocked on Wi-Fi); password or key; no root login; 3 tries per connection</td></tr>
+  </table>
+  <h3>Files and folders</h3>
+  <table>
+    <tr><td><code>/srv/prepper/zim/</code></td><td>Library files (.zim); list in <code>/srv/prepper/library.xml</code></td></tr>
+    <tr><td><code>/srv/prepper/models/</code></td><td>AI model files</td></tr>
+    <tr><td><code>/srv/prepper/routing/</code></td><td>GraphHopper, <code>config.yml</code>, road graph, <code>places.db</code>, <code>build_places.py</code>, <code>test_routes.py</code></td></tr>
+    <tr><td><code>/srv/prepper/index/</code></td><td><code>pdf.db</code> (search inside PDFs) and its build scripts</td></tr>
+    <tr><td><code>/srv/prepper/ask/</code></td><td>Backend: <code>app.py</code>, <code>retrieve.py</code>, <code>test_search.sh</code></td></tr>
+    <tr><td><code>/srv/prepper/web/</code></td><td>Web pages (home, Ask, Routes, this manual)</td></tr>
+    <tr><td><code>/srv/prepper/california/</code>, <code>/technical/</code></td><td>Extra PDFs</td></tr>
+    <tr><td><code>/srv/prepper/logs/</code></td><td>Logs (Wi-Fi watchdog, downloads)</td></tr>
+    <tr><td><code>/etc/nginx/sites-available/lantern</code></td><td>Web server config</td></tr>
+    <tr><td><code>/etc/nftables.d-prepper.nft</code></td><td>Firewall rules</td></tr>
+    <tr><td><code>/etc/NetworkManager/dnsmasq-shared.d/lantern.conf</code></td><td>Hotspot DNS (captive portal)</td></tr>
+    <tr><td><code>/usr/local/sbin/prepper-wifi-watchdog</code></td><td>Wi-Fi watchdog</td></tr>
+    <tr><td><code>/usr/local/bin/prepper-*</code></td><td>Helper commands</td></tr>
+  </table>
+  <h3>Known limits</h3>
+  <ul>
+    <li>The built-in Wi-Fi chip has crashed or gone quiet a few times; the watchdog recovers it. A USB Wi-Fi adapter (MediaTek MT7612U / MT7921AU) would be more reliable for long-term use.</li>
+    <li>AI: small model, one question at a time, 30–60 s per answer. It can be wrong.</li>
+    <li>Routing covers California only. The map covers the whole US.</li>
+    <li>Some scanned prepper PDFs have no text and aren't searchable.</li>
+  </ul>
+  <p class="small muted">Manual version 1 · 26 November 2026.</p>
+</main>
+<footer><a href="/">← Home</a></footer>
+</body>
+</html>

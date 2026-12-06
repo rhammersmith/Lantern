@@ -1,0 +1,22 @@
+[Unit]
+Description=Lantern content download (aria2)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=BOX_USER
+ExecStartPre=/home/BOX_USER/work/prune-downloads.sh
+ExecStart=/usr/bin/aria2c --input-file=/srv/prepper/downloads-pending.txt \
+  --follow-metalink=mem --metalink-preferred-protocol=https \
+  --max-concurrent-downloads=3 --split=4 --max-connection-per-server=4 --min-split-size=20M \
+  --continue=true --check-integrity=true --auto-file-renaming=false --allow-overwrite=false \
+  --file-allocation=falloc --max-tries=0 --retry-wait=30 --timeout=60 \
+  --enable-rpc=true --rpc-listen-all=false --rpc-listen-port=6800 \
+  --log=/srv/prepper/logs/aria2.log --log-level=notice \
+  --console-log-level=warn --summary-interval=0
+Restart=on-failure
+RestartSec=60
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

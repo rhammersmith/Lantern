@@ -1,0 +1,13 @@
+#!/bin/bash
+# prepper-add-zim <file.zim> [--pdfs] - add a Kiwix library: copy it into /srv/prepper/zim, register it,
+# restart the library, and (with --pdfs) index any PDFs inside it for the Ask search.
+set -e
+[ -f "$1" ] || { echo "Usage: prepper-add-zim /path/to/library.zim [--pdfs]"; exit 1; }
+f=$(basename "$1"); dest=/srv/prepper/zim/$f
+need=$(stat -c %s "$1"); free=$(df -B1 --output=avail /srv/prepper | tail -1)
+[ "$need" -lt $(( free - 2000000000 )) ] || { echo "Not enough space: needs $((need/1000000)) MB, keep 2 GB free. Remove a library first."; exit 1; }
+[ "$(realpath "$1")" = "$dest" ] || cp -v "$1" "$dest"
+kiwix-manage /srv/prepper/library.xml add "$dest"
+sudo systemctl restart prepper-kiwix
+if [ "$2" = "--pdfs" ]; then /srv/prepper/index/build_pdf_index.py --zims "$f"; fi
+echo "Added $f. It appears in the Library now; the Ask search uses it automatically."

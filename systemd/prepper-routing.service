@@ -1,0 +1,11 @@
+[Unit]
+Description=Lantern routing (GraphHopper, California)
+After=network.target
+[Service]
+User=BOX_USER
+WorkingDirectory=/srv/prepper/routing
+ExecStart=/usr/bin/java -Xmx700m -XX:+UseSerialGC -jar graphhopper-web-11.1.jar server config.yml
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Translate · Lantern</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+#talk.recording { background: var(--bad); color: #fff; border-color: var(--bad); }
+#talk { touch-action: none; user-select: none; -webkit-user-select: none; }
+.preview audio { max-width: 220px; height: 36px; }
+.outbox, #answer, #original { user-select: text; -webkit-user-select: text; -moz-user-select: text; }
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="/"><span class="logo">L</span>Lantern</a><span class="where">Translate</span></header>
+<main class="wrap">
+  <h1>Translate</h1>
+  <p class="lead">Translate a paragraph, a photo of text, or a short voice memo. This runs on the box, with no internet. Text is usually ready in about 10 seconds; a short voice clip about 15 seconds; a photo about a minute.</p>
+  <p class="qstatus" id="qstatus">Ready</p>
+
+  <div class="lang-row">
+    <label for="source">From
+      <select id="source"></select>
+    </label>
+    <button type="button" class="swap" id="swap" title="Swap languages" aria-label="Swap languages">⇄</button>
+    <label for="target">To
+      <select id="target"></select>
+    </label>
+  </div>
+
+  <label for="text" class="hidden">Text to translate</label>
+  <textarea id="text" maxlength="1500" placeholder="Type or paste text, add a photo, or add a short voice memo."></textarea>
+  <div class="row small muted" style="margin-top:4px"><span id="count">0 / 1500</span></div>
+
+  <input type="file" id="cam" accept="image/*" capture="environment" class="vh">
+  <input type="file" id="pick" accept="image/*" class="vh">
+  <input type="file" id="voice" accept="audio/*,.m4a,.mp4,.aac,.caf,.mp3,.wav,.ogg,.webm,audio/mp4,audio/x-m4a,audio/aac,audio/aacp,audio/mpeg,video/mp4" class="vh">
+  <input type="file" id="voicany" class="vh">
+  <div class="preview" id="preview"><img id="thumb" alt="Selected photo"><audio id="aplayer" class="hidden" controls></audio><span class="small muted" id="pname"></span><button type="button" id="clear">Remove</button></div>
+  <div class="row">
+    <button type="button" class="primary" id="go">Translate</button>
+    <label for="cam" class="btn" role="button">📷 Take photo</label>
+    <label for="pick" class="btn" role="button">🖼️ Choose photo</label>
+    <label for="voice" class="btn" role="button">🎤 Voice memo</label>
+    <label for="voicany" class="btn" role="button">📁 Choose any file</label>
+    <button type="button" class="hidden" id="talk">🎙 Hold to talk</button>
+  </div>
+  <p class="note">📷 Photos stored only in <b>iCloud</b> can't load without internet. Take a new photo, or choose one saved on this phone.</p>
+  <p class="note">iPhone: in Voice Memos tap the memo, tap the … button, then Save to Files, then pick it here. If the file is greyed out, use <b>Choose any file</b>.</p>
+  <p class="note hidden" id="micnote">Live microphone recording needs a secure (https) page, so it isn't available on the hotspot address. Upload a voice memo instead, or open Translate over Tailscale to use Hold to talk.</p>
+  <div class="banner hidden" id="picknote">That photo didn't come through. It's probably stored in iCloud, which needs internet. Tap <b>📷 Take photo</b> instead, or pick a photo taken recently on this phone.</div>
+
+  <div class="card hidden" id="out" aria-live="polite">
+    <div id="state" class="muted small"></div>
+    <div id="origwrap" class="hidden">
+      <h2 class="small" id="orighd" style="margin:8px 0 4px">Text in the photo</h2>
+      <div class="outbox" id="original"></div>
+    </div>
+    <h2 class="small hidden" id="translabel" style="margin:12px 0 4px">Translation</h2>
+    <div class="outbox" id="answer"></div>
+    <div class="row">
+      <button type="button" id="copy">Copy translation</button>
+    </div>
+    <p class="note">This is machine translation from a small offline AI. It can make mistakes. Double-check medical doses, names and numbers with the original.</p>
+  </div>
+</main>
+<footer><a href="/">← Home</a></footer>
+<script>
+const LANGS = [
+  ["en","English"],["es","Spanish (Mexico)"],["zh-Hans","Chinese (Simplified)"],["zh-Hant","Chinese (Traditional)"],
+  ["tl","Tagalog"],["vi","Vietnamese"],["ko","Korean"],["ja","Japanese"],["ar","Arabic"],["hi","Hindi"],
+  ["pa","Punjabi"],["ru","Russian"],["uk","Ukrainian"],["pt","Portuguese"],["fr","French"],["de","German"],
+  ["it","Italian"],["fa","Farsi"],["hy","Armenian"],["th","Thai"]
+];
+const RTL = new Set(["ar","fa"]);
+const $ = id => document.getElementById(id);
+const MAX_AUDIO_SECS = 30;
+const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
+
+const KIND_LABEL = {ask:"Ask", translate:"Translate", "translate-photo":"Photo translate", voice:"Voice translate"};
+function fmtEst(secs) {
+  secs = Math.max(0, Math.round(Number(secs) || 0));
+  if (secs < 45) return "about " + Math.max(5, secs) + " s";
+  const m = Math.max(1, Math.round(secs / 60));
+  return m === 1 ? "about 1 min" : "about " + m + " min";
+}
+function fmtQueue(s) {
+  if (!s || !s.busy) return "Ready";
+  let msg = "Busy (" + (KIND_LABEL[s.current_kind] || "AI") + ", " + (s.running_secs || 0) + " s)";
+  if (s.waiting > 0) msg += ", " + s.waiting + " waiting";
+  if (s.est_wait_secs > 0) msg += ", " + fmtEst(s.est_wait_secs);
+  return msg;
+}
+function startQueuePoll(id) {
+  const el = document.getElementById(id);
+  async function poll() {
+    try {
+      const s = await (await fetch("/api/queue")).json();
+      if (el) el.textContent = fmtQueue(s);
+    } catch (e) {
+      if (el && el.textContent === "") el.textContent = "Ready";
+    }
+  }
+  poll();
+  setInterval(poll, 3000);
+}
+startQueuePoll("qstatus");
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+(function fill() {
+  const src = $('source'), tgt = $('target');
+  src.appendChild(new Option("Auto-detect", "auto"));
+  for (const [code, name] of LANGS) {
+    src.appendChild(new Option(name, code));
+    tgt.appendChild(new Option(name, code));
+  }
+  src.value = "auto";
+  tgt.value = "es";
+})();
+
+const canLiveMic = !!(window.isSecureContext && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+if (canLiveMic) {
+  $('talk').classList.remove('hidden');
+  $('micnote').classList.add('hidden');
+} else {
+  $('talk').classList.add('hidden');
+  $('micnote').classList.remove('hidden');
+}
+
+let file = null, audioBlob = null, audioName = "", pickStarted = 0, lastTranslation = "";
+let rec = null, recChunks = [], recStream = null, recTimer = null, recStarting = false;
+
+function hidePreviewIfEmpty() {
+  if (!file && !audioBlob) $('preview').style.display = 'none';
+}
+function setFile(f) {
+  file = f || null;
+  if (file) {
+    audioBlob = null; audioName = "";
+    $('voice').value = ''; $('voicany').value = '';
+    try { $('aplayer').pause(); } catch (e) {}
+    $('aplayer').removeAttribute('src');
+    $('aplayer').classList.add('hidden');
+    $('thumb').style.display = '';
+    $('pname').textContent = `${file.name || 'photo'} · ${(file.size / 1e6).toFixed(1)} MB · ready to send`;
+    try { $('thumb').src = URL.createObjectURL(file); } catch (e) {}
+    $('preview').style.display = 'flex';
+    $('picknote').classList.add('hidden');
+  } else {
+    $('thumb').removeAttribute('src');
+    $('thumb').style.display = 'none';
+    hidePreviewIfEmpty();
+  }
+}
+function setAudio(blob, name, secs) {
+  audioBlob = blob || null;
+  audioName = name || 'voice memo';
+  if (audioBlob) {
+    file = null;
+    $('cam').value = '';
+    $('pick').value = '';
+    $('thumb').removeAttribute('src');
+    $('thumb').style.display = 'none';
+    try { $('aplayer').pause(); } catch (e) {}
+    try { $('aplayer').src = URL.createObjectURL(audioBlob); } catch (e) {}
+    $('aplayer').classList.remove('hidden');
+    const size = (audioBlob.size / 1024).toFixed(0);
+    const dur = (secs != null) ? `${Number(secs).toFixed(1)} s · ` : '';
+    $('pname').textContent = `${audioName} · ${dur}${size} KB · ready to send`;
+    $('preview').style.display = 'flex';
+    $('picknote').classList.add('hidden');
+  } else {
+    try { $('aplayer').pause(); } catch (e) {}
+    $('aplayer').removeAttribute('src');
+    $('aplayer').classList.add('hidden');
+    hidePreviewIfEmpty();
+  }
+}
+for (const id of ['cam', 'pick']) {
+  const inp = $(id);
+  inp.addEventListener('click', () => {
+    pickStarted = Date.now(); const before = file;
+    const check = () => setTimeout(() => {
+      if (file === before && Date.now() - pickStarted < 120000) $('picknote').classList.remove('hidden');
+    }, 1500);
+    window.addEventListener('focus', check, { once: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }, { once: true });
+  });
+  const take = () => { const f = inp.files && inp.files[0]; if (f) setFile(f); };
+  inp.addEventListener('change', take);
+  inp.addEventListener('input', take);
+}
+async function takeVoiceFile(inp) {
+  const f = inp.files && inp.files[0];
+  if (!f) return;
+  try {
+    $('out').classList.remove('hidden');
+    $('state').textContent = 'Preparing voice memo…';
+    const { blob, secs } = await toWav16k(f);
+    setAudio(blob, f.name || 'voice memo', secs);
+    $('state').textContent = 'Voice memo ready.';
+  } catch (e) {
+    $('out').classList.remove('hidden');
+    $('state').textContent = e.message || "That audio couldn't be read.";
+  }
+}
+for (const id of ['voice', 'voicany']) {
+  const inp = $(id);
+  inp.addEventListener('change', () => takeVoiceFile(inp));
+  inp.addEventListener('input', () => takeVoiceFile(inp));
+}
+$('clear').onclick = () => {
+  setFile(null); setAudio(null);
+  $('cam').value = ''; $('pick').value = ''; $('voice').value = ''; $('voicany').value = ''; $('voicany').value = '';
+};
+
+$('text').addEventListener('input', () => {
+  $('count').textContent = `${$('text').value.length} / 1500`;
+  $('text').dir = RTL.has($('source').value) ? 'rtl' : 'ltr';
+});
+$('source').addEventListener('change', () => { $('text').dir = RTL.has($('source').value) ? 'rtl' : 'ltr'; });
+$('target').addEventListener('change', () => { $('answer').dir = RTL.has($('target').value) ? 'rtl' : 'ltr'; });
+
+$('swap').onclick = () => {
+  const s = $('source').value, t = $('target').value;
+  if (s === 'auto') {
+    $('source').value = t;
+    $('target').value = (t === 'en') ? 'es' : 'en';
+  } else {
+    $('source').value = t;
+    $('target').value = s;
+  }
+  if (lastTranslation) {
+    $('text').value = lastTranslation;
+    $('count').textContent = `${$('text').value.length} / 1500`;
+  }
+  $('text').dir = RTL.has($('source').value) ? 'rtl' : 'ltr';
+  $('answer').dir = RTL.has($('target').value) ? 'rtl' : 'ltr';
+};
+
+function mixMono(audioBuffer) {
+  const n = audioBuffer.length, ch = audioBuffer.numberOfChannels;
+  const out = new Float32Array(n);
+  for (let c = 0; c < ch; c++) {
+    const data = audioBuffer.getChannelData(c);
+    for (let i = 0; i < n; i++) out[i] += data[i] / ch;
+  }
+  return out;
+}
+function encodeWav16(float32, rate) {
+  const n = float32.length;
+  const buf = new ArrayBuffer(44 + n * 2);
+  const v = new DataView(buf);
+  const wr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  wr(0, 'RIFF');
+  v.setUint32(4, 36 + n * 2, true);
+  wr(8, 'WAVEfmt ');
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true);
+  v.setUint32(28, rate * 2, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  wr(36, 'data');
+  v.setUint32(40, n * 2, true);
+  let o = 44;
+  for (let i = 0; i < n; i++) {
+    let s = Math.max(-1, Math.min(1, float32[i]));
+    v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    o += 2;
+  }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+function decodeAudioBuffer(ctx, raw) {
+  const copy = raw.slice(0);
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const ok = buf => { if (!settled) { settled = true; resolve(buf); } };
+    const fail = err => { if (!settled) { settled = true; reject(err || new Error('decode')); } };
+    try {
+      const ret = ctx.decodeAudioData(copy, ok, fail);
+      if (ret && typeof ret.then === 'function') ret.then(ok, fail);
+    } catch (e) { fail(e); }
+  });
+}
+async function toWav16k(input) {
+  const blob = input instanceof Blob ? input : new Blob([input]);
+  if (blob.size > MAX_AUDIO_BYTES) throw new Error('That recording is too large. Keep it under 5 MB or about 30 seconds.');
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) throw new Error("This browser can't convert audio. Try a short WAV file.");
+  const ctx = new AC();
+  try { if (ctx.resume) await ctx.resume(); } catch (e) {}
+  const raw = await blob.arrayBuffer();
+  let decoded;
+  try {
+    decoded = await decodeAudioBuffer(ctx, raw);
+  } catch (e) {
+    try { await ctx.close(); } catch (e2) {}
+    throw new Error("That audio couldn't be read. If this is an iPhone Voice Memo, save it to Files on this iPhone (not iCloud), then try Choose any file. A short WAV also works.");
+  }
+  const duration = Math.min(decoded.duration, MAX_AUDIO_SECS);
+  if (duration < 0.15) { try { await ctx.close(); } catch (e) {} throw new Error('That recording is too short. Try again.'); }
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  if (!OAC) { try { await ctx.close(); } catch (e) {} throw new Error("This browser can't convert audio. Try a short WAV file."); }
+  const offline = new OAC(1, Math.max(1, Math.round(16000 * duration)), 16000);
+  const mono = mixMono(decoded);
+  const srcBuf = offline.createBuffer(1, mono.length, decoded.sampleRate);
+  srcBuf.getChannelData(0).set(mono);
+  const src = offline.createBufferSource();
+  src.buffer = srcBuf;
+  src.connect(offline.destination);
+  src.start(0);
+  src.stop(duration);
+  const rendered = await offline.startRendering();
+  try { await ctx.close(); } catch (e) {}
+  const pcm = rendered.getChannelData(0);
+  return { blob: encodeWav16(pcm, 16000), secs: pcm.length / 16000 };
+}
+
+async function startRec(ev) {
+  if (ev) ev.preventDefault();
+  if (!canLiveMic || rec || recStarting) return;
+  recStarting = true;
+  try {
+    recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    recStarting = false;
+    $('out').classList.remove('hidden');
+    $('state').textContent = "The microphone couldn't start. Check the browser permission, or upload a voice memo instead.";
+    return;
+  }
+  recChunks = [];
+  const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/aac'];
+  const mime = (window.MediaRecorder && types.find(t => MediaRecorder.isTypeSupported(t))) || '';
+  try {
+    rec = mime ? new MediaRecorder(recStream, { mimeType: mime }) : new MediaRecorder(recStream);
+  } catch (e) {
+    recStarting = false;
+    recStream.getTracks().forEach(t => t.stop());
+    $('out').classList.remove('hidden');
+    $('state').textContent = "This browser can't record audio. Upload a voice memo instead.";
+    return;
+  }
+  rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+  rec.onstop = async () => {
+    if (recStream) recStream.getTracks().forEach(t => t.stop());
+    recStream = null;
+    const type = (recChunks[0] && recChunks[0].type) || rec.mimeType || 'audio/webm';
+    const blob = new Blob(recChunks, { type });
+    rec = null;
+    recStarting = false;
+    $('talk').classList.remove('recording');
+    $('talk').textContent = '🎙 Hold to talk';
+    if (blob.size < 100) {
+      $('out').classList.remove('hidden');
+      $('state').textContent = 'That recording was empty. Hold the button while you speak.';
+      return;
+    }
+    try {
+      $('out').classList.remove('hidden');
+      $('state').textContent = 'Preparing recording…';
+      const { blob: wav, secs } = await toWav16k(blob);
+      setAudio(wav, 'recording.wav', secs);
+      $('state').textContent = 'Recording ready.';
+    } catch (e) {
+      $('out').classList.remove('hidden');
+      $('state').textContent = e.message || "That recording couldn't be read.";
+    }
+  };
+  rec.start();
+  recStarting = false;
+  $('talk').classList.add('recording');
+  $('talk').textContent = 'Recording… release to stop';
+  if (recTimer) clearTimeout(recTimer);
+  recTimer = setTimeout(() => stopRec(), MAX_AUDIO_SECS * 1000);
+}
+function stopRec() {
+  if (recTimer) { clearTimeout(recTimer); recTimer = null; }
+  if (rec && rec.state !== 'inactive') {
+    try { rec.stop(); } catch (e) {}
+  } else {
+    $('talk').classList.remove('recording');
+    $('talk').textContent = '🎙 Hold to talk';
+    recStarting = false;
+  }
+}
+(function setupTalk() {
+  const btn = $('talk');
+  btn.addEventListener('pointerdown', e => {
+    if (e.button != null && e.button !== 0) return;
+    btn.setPointerCapture(e.pointerId);
+    startRec(e);
+  });
+  btn.addEventListener('pointerup', stopRec);
+  btn.addEventListener('pointercancel', stopRec);
+  btn.addEventListener('lostpointercapture', stopRec);
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+})();
+
+function resizeImage(blob) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(blob);
+    img.onload = () => {
+      let w = img.width, h = img.height;
+      const max = 1024;
+      if (Math.max(w, h) > max) {
+        const scale = max / Math.max(w, h);
+        w = Math.round(w * scale); h = Math.round(h * scale);
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      canvas.toBlob(b => { URL.revokeObjectURL(url); b ? resolve(b) : reject(new Error('resize')); }, 'image/jpeg', 0.85);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.src = url;
+  });
+}
+
+function parseLabeled(text) {
+  const m = text.match(/^\s*ORIGINAL\s*\n([\s\S]*?)\n\s*TRANSLATION\s*\n([\s\S]*)$/i);
+  if (m) return { original: m[1].trim(), translation: m[2].trim() };
+  return null;
+}
+
+$('go').onclick = async () => {
+  const text = $('text').value.trim();
+  if (!text && !file && !audioBlob) { $('text').focus(); return; }
+  $('go').disabled = true;
+  $('out').classList.remove('hidden');
+  $('answer').textContent = '';
+  $('original').textContent = '';
+  $('origwrap').classList.add('hidden');
+  $('translabel').classList.add('hidden');
+  lastTranslation = '';
+  $('answer').dir = RTL.has($('target').value) ? 'rtl' : 'ltr';
+  $('state').innerHTML = '<span class="spinner"></span>Sending…';
+  let workStarted = 0, workTick = null, workLabel = 'Working…';
+  const stopTick = () => { if (workTick) { clearInterval(workTick); workTick = null; } };
+  const showWork = (label) => {
+    if (label) workLabel = label;
+    if (!workStarted) workStarted = Date.now();
+    const secs = Math.round((Date.now() - workStarted) / 1000);
+    $('state').innerHTML = `<span class="spinner"></span>${workLabel} ${secs} s`;
+    if (!workTick) workTick = setInterval(() => showWork(), 1000);
+  };
+  const fd = new FormData();
+  fd.append('text', text);
+  fd.append('source', $('source').value);
+  fd.append('target', $('target').value);
+  if (file) {
+    try {
+      const small = await resizeImage(file);
+      fd.append('photo', small, (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg');
+    } catch (e) {
+      fd.append('photo', file, file.name || 'photo.jpg');
+    }
+  }
+  if (audioBlob) {
+    fd.append('audio', audioBlob, (audioName || 'voice').replace(/\.[^.]+$/, '') + '.wav');
+  }
+  const isVoice = !!audioBlob;
+  const isPhoto = !!file;
+  let raw = '';
+  try {
+    const r = await fetch('/api/translate', { method: 'POST', body: fd });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'The box could not translate right now.'); }
+    const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (!chunk.startsWith('data: ')) continue;
+        const ev = JSON.parse(chunk.slice(6));
+        if (ev.type === 'queue') { stopTick(); $('state').innerHTML = `<span class="spinner"></span>You're #${ev.position} in line`; }
+        else if (ev.type === 'status') showWork('Working…');
+        else if (ev.type === 'token') {
+          raw += ev.text;
+          const parsed = parseLabeled(raw);
+          if (parsed) {
+            $('orighd').textContent = (ev.voice || isVoice) ? 'What was said' : 'Text in the photo';
+            $('origwrap').classList.remove('hidden');
+            $('translabel').classList.remove('hidden');
+            $('original').textContent = parsed.original;
+            $('answer').textContent = parsed.translation;
+          } else {
+            $('answer').textContent = raw;
+          }
+        } else if (ev.type === 'done') {
+          stopTick();
+          if ((ev.photo || ev.voice || isPhoto || isVoice) && ev.original) {
+            $('orighd').textContent = ev.voice || isVoice ? 'What was said' : 'Text in the photo';
+            $('origwrap').classList.remove('hidden');
+            $('translabel').classList.remove('hidden');
+            $('original').textContent = ev.original;
+            $('original').dir = RTL.has(ev.source) ? 'rtl' : 'ltr';
+          }
+          lastTranslation = ev.translation || ev.text || raw;
+          $('answer').textContent = lastTranslation;
+          $('state').textContent = `Translated in ${ev.seconds} s`;
+        } else if (ev.type === 'error') {
+          stopTick();
+          $('state').textContent = ev.text;
+        }
+      }
+    }
+  } catch (err) { stopTick(); $('state').textContent = err.message || 'Something went wrong. Please try again.'; }
+  stopTick();
+  $('go').disabled = false;
+};
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.setAttribute('aria-hidden', 'true');
+  ta.style.position = 'absolute';
+  ta.style.left = '0';
+  ta.style.top = ((window.pageYOffset || document.documentElement.scrollTop || 0) + 'px');
+  ta.style.opacity = '0';
+  ta.style.width = '1px';
+  ta.style.height = '1px';
+  ta.style.fontSize = '16px';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { ta.setSelectionRange(0, 99999); } catch (e) {}
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  return ok;
+}
+function selectOutputText() {
+  const el = $('answer');
+  if (!el) return;
+  const sel = window.getSelection();
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+$('copy').onclick = async () => {
+  const t = lastTranslation || $('answer').textContent;
+  if (!t) return;
+  const reset = () => setTimeout(() => { $('copy').textContent = 'Copy translation'; }, 2000);
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(t);
+      $('copy').textContent = 'Copied';
+      reset();
+      return;
+    }
+    throw new Error('no clipboard api');
+  } catch (e) {
+    if (fallbackCopy(t)) {
+      $('copy').textContent = 'Copied';
+      reset();
+      return;
+    }
+    try { selectOutputText(); } catch (e2) {}
+    $('copy').textContent = 'Text selected, tap Copy';
+    reset();
+  }
+};
+</script>
+</body>
+</html>

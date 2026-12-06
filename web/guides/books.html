@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handbooks · Lantern</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><a class="home" href="/"><span class="logo">L</span>Lantern</a><span class="where">Offline · Coastal California</span></header>
+<main class="wrap">
+<p class="guide-nav"><a href="/guides/">All guides</a><a href="/guides/water.html">Water</a><a href="/guides/toilets.html">Toilets</a><a href="/guides/cold.html">Cold</a><a href="/guides/heat.html">Heat</a><a href="/guides/wounds.html">Wounds</a><a href="/guides/power.html">Power</a><a href="/guides/contact.html">Contact</a><a href="/guides/radio.html">Radio</a></p>
+<h1>Handbooks</h1>
+<p class="lead">Hesperian Health Guides publishes these for free copying when they are given away, not sold. Credit: Hesperian Health Guides, hesperian.org. Their open copyright is at hesperian.org/about/open-copyright.</p>
+<p>The files below are the official chapter PDFs, saved on this box so they open with no internet.</p>
+<div id="books"><p>Looking for the downloaded chapters…</p></div>
+<h2>Also in the library</h2>
+<ul>
+  <li><a href="/library/">MedlinePlus, CDC, military medicine, and Ready.gov</a></li>
+  <li><a href="/guides/wounds.html">The short wound card</a></li>
+</ul>
+<script>
+fetch('/books/index.json').then(r => r.json()).then(data => {
+  const root = document.getElementById('books');
+  root.innerHTML = '';
+  if (!data.length) { root.textContent = 'The handbooks are not on the disk yet.'; return; }
+  for (const book of data) {
+    const h = document.createElement('h2');
+    h.textContent = book.title;
+    root.appendChild(h);
+    const ul = document.createElement('ul');
+    for (const ch of book.chapters) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = ch.href;
+      a.textContent = ch.name;
+      li.appendChild(a);
+      ul.appendChild(li);
+    }
+    root.appendChild(ul);
+  }
+}).catch(() => {
+  document.getElementById('books').textContent = 'The handbook list is not on the disk yet.';
+});
+</script>
+
+</main>
+<footer>Lantern · Coastal California. These cards are reminders. They do not replace 911 or a clinician.</footer>
+</body>
+</html>

@@ -1,0 +1,10 @@
+[Unit]
+Description=Lantern library (kiwix-serve)
+After=network.target
+[Service]
+User=BOX_USER
+ExecStart=/usr/bin/kiwix-serve --address=127.0.0.1 --port=8099 --urlRootLocation=/library --threads=4 --library /srv/prepper/library.xml
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

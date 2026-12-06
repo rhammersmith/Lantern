@@ -1,0 +1,27 @@
+#!/bin/bash
+# prepper-status: one-screen health check for Lantern.
+ok()  { printf "  \e[32m✔\e[0m %-26s %s\n" "$1" "$2"; }
+bad() { printf "  \e[31m✘\e[0m %-26s %s\n" "$1" "$2"; }
+echo "Lantern status  ($(date '+%Y-%m-%d %H:%M'), up $(uptime -p | sed 's/up //'))"
+echo "Services:"
+for s in nginx:web-server prepper-web:ask-and-routes-backend prepper-kiwix:library prepper-llm:AI prepper-routing:routing prepper-wifi:hotspot-watchdog prepper-firewall:firewall; do
+  n=${s%%:*}; d=${s#*:}; d=${d//-/ }
+  if systemctl is-active -q "$n"; then ok "$d" "running ($n)"; else bad "$d" "NOT running ($n) -> sudo prepper-restart ${n#prepper-}"; fi
+done
+echo "Checks:"
+curl -s -m 5 localhost:8080/health | grep -q ok && ok "AI model" "loaded" || bad "AI model" "not ready (takes ~30 s after start)"
+curl -s -m 5 localhost:8989/health | grep -q OK && ok "Routing" "ready" || bad "Routing" "not ready"
+curl -s -m 5 -o /dev/null -w "%{http_code}" localhost:8099/library/ | grep -q 200 && ok "Library" "serving $(grep -c '<book ' /srv/prepper/library.xml) collections" || bad "Library" "not responding"
+if ip link show wlan0 >/dev/null 2>&1; then
+  if nmcli -t -f GENERAL.STATE con show prepper-hotspot 2>/dev/null | grep -q activated; then
+    ok "Wi-Fi hotspot" "Lantern on 10.42.0.1, $(/usr/sbin/iw dev wlan0 station dump 2>/dev/null | grep -c '^Station') phone(s) connected"
+  else bad "Wi-Fi hotspot" "not active (watchdog retries every 30 s)"; fi
+else bad "Wi-Fi chip" "missing (firmware crash?) - watchdog reloads it; reboot if it persists"; fi
+echo "System:"
+t=$(vcgencmd measure_temp | tr -dc '0-9.'); th=$(vcgencmd get_throttled | cut -d= -f2)
+awk -v t="$t" 'BEGIN{exit !(t < 75)}' && ok "Temperature" "${t} °C" || bad "Temperature" "${t} °C (hot: check the fan and airflow)"
+[ "$th" = "0x0" ] && ok "Power" "no undervoltage or throttling" || bad "Power" "throttled=$th (weak power supply or overheating)"
+read -r used avail <<<"$(free -m | awk '/Mem:/{print $3, $7}')"; ok "Memory" "${used} MB used, ${avail} MB available"
+df -B1 / | awk 'NR==2{f=$4/1e9; s=sprintf("%.1f GB free of %.0f GB", f, $2/1e9); if (f > 2) print "OK " s; else print "LOW " s}' | while read k rest; do [ "$k" = OK ] && ok "Disk" "$rest" || bad "Disk" "$rest (delete logs or a library)"; done
+c=$(journalctl -t kernel --since "-24h" --no-pager 2>/dev/null | grep -ciE "brcmf.*(crashed|firmware trap)")
+[ "$c" = 0 ] && ok "Wi-Fi chip (24 h)" "no crashes" || bad "Wi-Fi chip (24 h)" "$c crash message(s) - see /srv/prepper/logs/wifi-watchdog.log"

@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supplies · Lantern</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .field { margin-top: 10px; }
+  .field label { font-size: 14px; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type=search], select { font: inherit; width: 100%; box-sizing: border-box; padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink); min-height: 46px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chips button { min-height: 40px; padding: 7px 12px; font-weight: 500; background: var(--chip); }
+  .chips button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .why { margin-top: 6px; }
+  .why b { display: block; }
+  .place { padding: 12px 0; border-top: 1px solid var(--line); }
+  .place:first-child { border-top: 0; }
+  .place .n { font-weight: 700; font-size: 18px; }
+  .place .d { color: var(--muted); font-size: 14.5px; }
+  .place .note { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 6px 9px; margin-top: 6px; font-size: 15px; }
+  .place .acts { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+  .place .acts a { min-height: 40px; padding: 7px 12px; }
+  .tag { display: inline-block; background: var(--chip); border-radius: 6px; padding: 1px 7px; font-size: 13px; margin: 2px 4px 0 0; }
+  .honest { background: var(--warn-bg); color: var(--warn-ink); border-radius: 12px; padding: 10px 12px; margin-top: 12px; font-size: 15px; }
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="/"><span class="logo">L</span>Lantern</a><span class="where">Supplies · Example County Bay</span></header>
+<main class="wrap">
+  <h1>Supplies near you</h1>
+  <p class="lead">Type what you need (insulin, propane, car battery, water filter, diapers…) to see which kinds of place usually sell it and the nearest ones.</p>
+  <div class="honest">The box knows what <b>kind</b> of store each place is, from OpenStreetMap, not what is on its shelves today. Lines marked “Note” were added by the owner of this box. Call ahead if phones work.</div>
+
+  <div class="field"><label for="q">What do you need?</label><input type="search" id="q" placeholder="e.g. insulin, propane, tarp" autocomplete="off"></div>
+  <div class="field"><label for="from">Distances from</label><select id="from"></select></div>
+  <div class="chips" id="quick"></div>
+
+  <div class="card hidden" id="whycard"><div id="why"></div><div class="chips" id="catchips"></div></div>
+  <div class="card hidden" id="listcard"><div id="list"></div><div id="more"></div></div>
+  <div class="card" id="browse"><b>Browse by kind of place</b><div class="chips" id="allcats"></div></div>
+  <p class="small muted" id="foot"></p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D = null, pickedCats = null, shown = 25;
+const QUICK = ['Prescription medicine', 'First aid supplies', 'Drinking water', 'Food', 'Baby formula and diapers', 'Gasoline / diesel',
+               'Propane', 'Batteries', 'Car battery', 'Tools', 'Generator', 'Camping gear', 'Pet food', 'Animal feed', 'Emergency care', 'Free food'];
+
+function miles(a, b) {
+  const r = x => x * Math.PI / 180, dl = r(b[0] - a[0]), dn = r(b[1] - a[1]);
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dn / 2) ** 2;
+  return 3958.8 * 2 * Math.asin(Math.sqrt(h));
+}
+const words = s => (s.toLowerCase().match(/[a-z0-9]+/g) || []).filter(w => w.length > 1 && !['a', 'an', 'the', 'and', 'or', 'of', 'for', 'to', 'i', 'need', 'some', 'where', 'can', 'get', 'buy', 'find', 'my', 'me'].includes(w));
+const stem = w => w.replace(/(ies)$/, 'y').replace(/(es|s)$/, '');
+
+function matchItems(q) {
+  const qw = words(q).map(stem);
+  if (!qw.length) return [];
+  const scored = D.items.map(it => {
+    const iw = words(it.label + ' ' + it.words).map(stem);
+    let s = 0;
+    for (const w of qw) if (iw.includes(w)) s += 2; else if (iw.some(x => x.startsWith(w) && w.length >= 3)) s += 1;
+    return [s, it];
+  }).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+  if (!scored.length) return [];
+  const best = scored[0][0];
+  return scored.filter(x => x[0] >= best - 1).slice(0, 3).map(x => x[1]);
+}
+function catsFor(items) {
+  const out = [];
+  for (const it of items) for (const c of it.cats) if (!out.includes(c)) out.push(c);
+  return out;
+}
+function fromPoint() { const t = D.towns[+$('from').value] || D.towns[0]; return { name: t[0], p: [t[1], t[2]] }; }
+
+function render() {
+  const q = $('q').value.trim();
+  const items = q ? matchItems(q) : [];
+  let cats = pickedCats || catsFor(items);
+  const nameHits = [];
+  let exact = () => false;
+  const rank = p => nameHits.includes(p) ? (exact(p) ? 2 : 1) : 0;   // whole-name-word matches, then other name matches, then by distance
+  if (q && words(q).length) {
+    const ql = q.toLowerCase();
+    const wn = t => ' ' + (t.toLowerCase().replace(/['\u2019]/g, '').match(/[a-z0-9]+/g) || []).join(' ');
+    const qn = wn(ql);   // whole-word start, so "ammo" does not match "A&M Motor"
+    if (qn.length >= 4) for (const p of D.places) if (wn(p[1]).includes(qn)) nameHits.push(p);
+    exact = p => (wn(p[1]) + ' ').includes(qn + ' ');
+  }
+  if (!cats.length && !nameHits.length) {
+    $('whycard').classList.toggle('hidden', !q);
+    $('why').innerHTML = q ? `Nothing matched “${esc(q)}”. Try a simpler word, or browse by kind of place below.` : '';
+    $('catchips').innerHTML = ''; $('listcard').classList.add('hidden'); return;
+  }
+  $('whycard').classList.remove('hidden');
+  const lead = items.length && !pickedCats ? `<b>${esc(items.map(i => i.label).join(', '))}</b>` : '';
+  $('why').innerHTML = lead + (cats.length ? `<div class="why small">Usually found at:</div>` +
+      cats.map(c => `<div class="why"><b>${esc(D.cats[c].label)}</b><span class="small muted">${esc(D.cats[c].has)}</span></div>`).join('') : '');
+  $('catchips').innerHTML = cats.length > 1 ? cats.map(c => `<button type="button" data-c="${c}" aria-pressed="false">Only ${esc(D.cats[c].label)}</button>`).join('') : '';
+  const fp = fromPoint();
+  let list = D.places.filter(p => p[2].some(c => cats.includes(c)));
+  for (const p of nameHits) if (!list.includes(p)) list.push(p);
+  list = list.map(p => [miles(fp.p, [p[3], p[4]]), p]).sort((a, b) => (rank(b[1]) - rank(a[1])) || a[0] - b[0]);
+  $('listcard').classList.remove('hidden');
+  const best = cats.length > 1 ? cats.map(c => [c, list.find(([, p]) => p[2].includes(c))]).filter(x => x[1]) : [];
+  const nearestOf = best.length ? `<div class="why"><b>Nearest of each kind</b>` + best.map(([c, [d, p]]) =>
+      `<div class="small">${esc(D.cats[c].label)}: <strong>${esc(p[1])}</strong> · ${d.toFixed(1)} mi</div>`).join('') + `</div>` : '';
+  $('list').innerHTML = nearestOf + `<div class="small muted" style="margin-top:8px">${list.length} places, nearest to ${esc(fp.name)} first</div>` + list.slice(0, shown).map(([d, p]) => {
+    const [id, name, pc, lat, lon, street, city, phone, hours, web] = p;
+    const note = (D.notes[id] || []).map(n => `<div class="note">Note (${esc(n.when)}): ${esc(n.text)}</div>`).join('');
+    const where = [street, city].filter(Boolean).join(', ');
+    const dir = `/routes.html?from=${fp.p[0]},${fp.p[1]}&fromname=${encodeURIComponent(fp.name)}&to=${lat},${lon}&toname=${encodeURIComponent(name)}`;
+    return `<div class="place"><div class="n">${esc(name)}</div>
+      <div class="d">${d.toFixed(1)} mi${where ? ' · ' + esc(where) : ''}</div>
+      <div>${pc.map(c => `<span class="tag">${esc(D.cats[c].label)}</span>`).join('')}</div>
+      ${hours ? `<div class="d">Hours (may be out of date): ${esc(hours)}</div>` : ''}${note}
+      <div class="acts"><a class="btn" href="${dir}">🧭 Directions</a>${phone ? `<a class="btn" href="tel:${esc(phone.replace(/[^+0-9]/g, ''))}">📞 ${esc(phone)}</a>` : ''}</div></div>`;
+  }).join('');
+  $('more').innerHTML = list.length > shown ? `<button type="button" id="morebtn">Show more</button>` : '';
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'morebtn') { shown += 25; render(); return; }
+  if (b.dataset.item) { $('q').value = b.dataset.item; pickedCats = null; shown = 25; render(); $('whycard').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (b.dataset.c) {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    pickedCats = on ? [b.dataset.c] : null; shown = 25; render();
+    if (on) document.querySelector(`#catchips button[data-c="${b.dataset.c}"]`)?.setAttribute('aria-pressed', 'true');
+    return;
+  }
+  if (b.dataset.cat) { $('q').value = ''; pickedCats = [b.dataset.cat]; shown = 25; render(); $('whycard').scrollIntoView({ behavior: 'smooth' }); }
+});
+let t;
+$('q').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { pickedCats = null; shown = 25; render(); }, 200); });
+$('from').addEventListener('change', () => { localStorage.setItem('suppliesFrom', $('from').value); render(); });
+
+fetch('/supplies/supplies.json').then(r => r.json()).then(d => {
+  D = d;
+  $('from').innerHTML = d.towns.map((t, i) => `<option value="${i}">${esc(t[0])}</option>`).join('');
+  const saved = localStorage.getItem('suppliesFrom'); if (saved && d.towns[+saved]) $('from').value = saved;
+  $('quick').innerHTML = QUICK.filter(l => d.items.some(i => i.label === l)).map(l => `<button type="button" data-item="${esc(l)}">${esc(l)}</button>`).join('');
+  $('allcats').innerHTML = Object.entries(d.cats).map(([k, v]) => `<button type="button" data-cat="${k}">${esc(v.label)}</button>`).join('');
+  $('foot').textContent = `${d.places.length} places within about 40 miles of Example County. Data: ${d.source}, built ${d.built}.`;
+  const q = new URLSearchParams(location.search).get('q'); if (q) { $('q').value = q; render(); }
+}).catch(() => { $('foot').textContent = 'Could not load the supplies list.'; });
+</script>
+</body>
+</html>

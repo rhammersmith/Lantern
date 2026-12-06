@@ -1,0 +1,107 @@
+https://lb.download.kiwix.org/zim/other/usda-2015_en_2025-04.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/other/zimgit-water_en_2024-08.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/zimit/nhs.uk_en_medicines_2026-09b.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/other/zimgit-knots_en_2024-08.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/sustainability.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/wiktionary/wiktionary_en-simple_all_nopic_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/homebrew.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/medicalsciences.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/zimit/irp.fas.org_en_military-medicine_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/other/zimgit-medicine_en_2024-08.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/ham.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/other/zimgit-food-preparation_en_2025-04.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/other/gardenology.org_en_all_2026-09.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/woodworking.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/outdoors.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/zimit/wwwnc.cdc.gov_en_all_2024-11.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/cooking.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/engineering.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/mechanics.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/bicycles.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/videos/quickguidesformedicine_en_all_2026-11.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_phys_2026-01.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/other/appropedia_en_all_maxi_2026-02.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/other/zimgit-post-disaster_en_2024-05.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_eng_2025-01.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/zimit/solar.lowtechmagazine.com_mul_all_2025-01.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/other/energypedia_en_all_maxi_2026-06.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_math_2026-01.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/gardening.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/wikivoyage/wikivoyage_en_all_maxi_2026-09.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_med_2025-01.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/other/trueprepper.com_en_all_2026-05.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/books/gutenberg_en_lcc-r_2026-11a.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/zimit/medlineplus.gov_en_all_2025-01.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/diy.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_chem_2025-01.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/libretexts/libretexts.org_en_bio_2025-01.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/other/mdwiki_en_all_maxi_2025-11.zim.meta4
+  dir=/srv/prepper/zim
+https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/main/gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf
+  dir=/srv/prepper/models
+  out=gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf
+  checksum=sha-256=df0fd4ee07072c607c29a0a1cb4f98918426cca12f45a2776bdd6ee6d09a4de3
+https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/main/mmproj-F16.gguf
+  dir=/srv/prepper/models
+  out=gemma-4-E4B-it-qat-mmproj-F16.gguf
+  checksum=sha-256=6a255159ee4b01b304f633a57f017dd7d5a69d30fff52abb2614bf0813cef034
+https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF/resolve/main/mtp-gemma-4-E4B-it.gguf
+  dir=/srv/prepper/models
+  out=mtp-gemma-4-E4B-it.gguf
+  checksum=sha-256=423074e537504b4f9ec5eafed5c639fac82c96631626efccacdd3c4039b20605
+https://download.geofabrik.de/north-america/us/california-latest.osm.pbf
+  dir=/srv/prepper/osm
+  out=california-latest.osm.pbf
+https://lb.download.kiwix.org/zim/books/gutenberg_en_lcc-s_2026-11a.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/wikibooks/wikibooks_en_all_nopic_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/ifixit/ifixit_en_all_2025-12.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/electronics.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/wikipedia/wikipedia_en_top_maxi_2026-09.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/zimit/armypubs_en_all_2024-12.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/maps/maps_en_united-states-of-america_2026-06.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/wikipedia/wikipedia_en_top1m_nopic_2026-11.zim.meta4
+  dir=/srv/prepper/zim

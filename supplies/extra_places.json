@@ -1,0 +1,19 @@
+[
+ {
+  "id": "x1",
+  "name": "Turner's Outdoorsman",
+  "cats": [
+   "guns",
+   "outdoor"
+  ],
+  "lat": 36.706824,
+  "lon": -121.667948,
+  "street": "1411 North Davis Road",
+  "city": "Salinas",
+  "phone": "+1 831-269-7294",
+  "hours": "",
+  "website": "https://www.turners.com/",
+  "added": "2026-12-05",
+  "source": "store listings (gunmade.com FFL list, MapQuest), placed by street address"
+ }
+]

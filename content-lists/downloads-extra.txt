@@ -1,0 +1,4 @@
+https://lb.download.kiwix.org/zim/zimit/ready.gov_en_all_2026-10.zim.meta4
+https://lb.download.kiwix.org/zim/other/wikivet.net_en_all_maxi_2026-07a.zim.meta4
+https://lb.download.kiwix.org/zim/stack_exchange/pets.stackexchange.com_en_all_2026-10.zim.meta4
+https://lb.download.kiwix.org/zim/other/wikiciv_en_all_maxi_2025-11.zim.meta4

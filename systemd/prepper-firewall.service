@@ -1,0 +1,11 @@
+[Unit]
+Description=Lantern hotspot firewall (web only on Wi-Fi)
+Before=network-pre.target
+Wants=network-pre.target
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d-prepper.nft
+ExecStop=/usr/sbin/nft delete table inet prepper
+[Install]
+WantedBy=multi-user.target

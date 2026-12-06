@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask · Lantern</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><a class="home" href="/"><span class="logo">L</span>Lantern</a><span class="where">Ask</span></header>
+<main class="wrap">
+  <h1>Ask the library</h1>
+  <p class="lead">Type a question, add a photo, or both. The box searches its library and writes a short answer with sources. Answers take about 15–60 seconds.</p>
+  <p class="qstatus" id="qstatus">Ready</p>
+
+  <form id="f">
+    <label for="q" class="hidden">Your question</label>
+    <textarea id="q" name="question" placeholder="e.g. How do I treat a burn from boiling water?" maxlength="600"></textarea>
+    <input type="file" id="cam" accept="image/*" capture="environment" class="vh">
+    <input type="file" id="pick" accept="image/*" class="vh">
+    <div class="preview" id="preview"><img id="thumb" alt="Selected photo"><span class="small muted" id="pname"></span><button type="button" id="clear">Remove</button></div>
+    <div class="row">
+      <button type="submit" class="primary" id="go">Ask</button>
+      <label for="cam" class="btn" role="button">📷 Take photo</label>
+      <label for="pick" class="btn" role="button">🖼️ Choose photo</label>
+    </div>
+    <p class="note" id="photohelp">📷 Photos stored only in <b>iCloud</b> can't load without internet. Take a new photo, or choose one saved on this phone.</p>
+    <div class="banner hidden" id="picknote">That photo didn't come through. It's probably stored in iCloud, which needs internet. Tap <b>📷 Take photo</b> instead, or pick a photo taken recently on this phone.</div>
+    <div class="examples" id="examples">
+      <button type="button">How do I purify creek water?</button>
+      <button type="button">Signs of a heart attack</button>
+      <button type="button">What to do during an earthquake</button>
+      <button type="button">How do I start a fire without matches?</button>
+      <button type="button">Someone was stung by a bee and their throat is swelling</button>
+    </div>
+  </form>
+
+  <div class="card hidden" id="out" aria-live="polite">
+    <div class="banner hidden" id="supnote"></div>
+    <div id="state" class="muted small"></div>
+    <div class="answer" id="answer"></div>
+    <div class="sources hidden" id="sources"><h2>Sources</h2><ol id="srclist"></ol>
+      <details class="small" id="moredet"><summary>More related pages</summary><ul id="morelist"></ul></details></div>
+    <p class="note" id="disclaimer">This answer was written by a small offline AI from the sources above. It can make mistakes. Check the sources, especially for medicine, food and safety.</p>
+  </div>
+</main>
+<footer><a href="/">← Home</a></footer>
+<script>
+const $ = id => document.getElementById(id);
+
+const KIND_LABEL = {ask:"Ask", translate:"Translate", "translate-photo":"Photo translate", voice:"Voice translate"};
+function fmtEst(secs) {
+  secs = Math.max(0, Math.round(Number(secs) || 0));
+  if (secs < 45) return "about " + Math.max(5, secs) + " s";
+  const m = Math.max(1, Math.round(secs / 60));
+  return m === 1 ? "about 1 min" : "about " + m + " min";
+}
+function fmtQueue(s) {
+  if (!s || !s.busy) return "Ready";
+  let msg = "Busy (" + (KIND_LABEL[s.current_kind] || "AI") + ", " + (s.running_secs || 0) + " s)";
+  if (s.waiting > 0) msg += ", " + s.waiting + " waiting";
+  if (s.est_wait_secs > 0) msg += ", " + fmtEst(s.est_wait_secs);
+  return msg;
+}
+function startQueuePoll(id) {
+  const el = document.getElementById(id);
+  async function poll() {
+    try {
+      const s = await (await fetch("/api/queue")).json();
+      if (el) el.textContent = fmtQueue(s);
+    } catch (e) {
+      if (el && el.textContent === "") el.textContent = "Ready";
+    }
+  }
+  poll();
+  setInterval(poll, 3000);
+}
+startQueuePoll("qstatus");
+let file = null, pickStarted = 0;
+function setFile(f) {
+  file = f || null;
+  if (!file) { $('preview').style.display = 'none'; return; }
+  $('pname').textContent = `${file.name || 'photo'} · ${(file.size / 1e6).toFixed(1)} MB · ready to send`;
+  try { $('thumb').src = URL.createObjectURL(file); } catch (e) {}
+  $('preview').style.display = 'flex';
+  $('picknote').classList.add('hidden');
+}
+for (const id of ['cam', 'pick']) {
+  const inp = $(id);
+  const take = (ev) => {
+    const f = inp.files && inp.files[0];
+    if (f) setFile(f);
+  };
+  // If the picker closes and no photo arrives (iCloud-only photos can't download offline), say so.
+  inp.addEventListener('click', () => {
+    pickStarted = Date.now(); const before = file;
+    const check = () => setTimeout(() => {
+      if (file === before && Date.now() - pickStarted < 120000) $('picknote').classList.remove('hidden');
+    }, 1500);
+    window.addEventListener('focus', check, { once: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); }, { once: true });
+  });
+  inp.addEventListener('change', take);
+  inp.addEventListener('input', take);
+}
+$('clear').onclick = () => { setFile(null); $('cam').value = ''; $('pick').value = ''; };
+for (const b of $('examples').querySelectorAll('button')) b.onclick = () => { $('q').value = b.textContent; $('f').requestSubmit(); };
+
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function render(md) {
+  const lines = esc(md).split('\n'); let html = '', list = null;
+  const inline = t => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(?<!\*)\*(?!\s)(.+?)\*(?!\*)/g, '<i>$1</i>')
+                       .replace(/\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\]/g, (m, g) => g.split(/\s*,\s*/).map(n => '<sup><a href="#src-' + n + '">' + n + '</a></sup>').join(''));
+  for (const raw of lines) {
+    const l = raw.trim();
+    let m;
+    if ((m = l.match(/^[-*•]\s+(.*)/)) || (m = l.match(/^\d+[.)]\s+(.*)/))) {
+      const tag = /^\d/.test(l) ? 'ol' : 'ul';
+      if (list !== tag) { if (list) html += `</${list}>`; html += `<${tag}>`; list = tag; }
+      html += `<li>${inline(m[1])}</li>`;
+    } else {
+      if (list) { html += `</${list}>`; list = null; }
+      if (l) html += `<p>${inline(l.replace(/^#+\s*/, ''))}</p>`;
+    }
+  }
+  if (list) html += `</${list}>`;
+  return html;
+}
+function srcLabel(s) { return `${esc(s.title)}${s.page ? ' (p. ' + s.page + ')' : ''}`; }
+
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const q = $('q').value.trim();
+  if (!q && !file) { $('q').focus(); return; }
+  $('go').disabled = true; $('out').classList.remove('hidden');
+  $('answer').innerHTML = ''; $('sources').classList.add('hidden'); $('srclist').innerHTML = ''; $('morelist').innerHTML = '';
+  $('state').innerHTML = '<span class="spinner"></span>Sending…';
+  let workStarted = 0, workTick = null;
+  const stopTick = () => { if (workTick) { clearInterval(workTick); workTick = null; } };
+  const showWork = (label) => {
+    if (!workStarted) workStarted = Date.now();
+    const secs = Math.round((Date.now() - workStarted) / 1000);
+    $('state').innerHTML = `<span class="spinner"></span>${label || 'Working…'} ${secs} s`;
+    if (!workTick) workTick = setInterval(() => showWork(label), 1000);
+  };
+  // "Where can I get insulin?" -> the Supplies page answers that at once, from the map of local stores.
+  const sup = /\b(where|nearest|closest|nearby|near me|local(ly)?|who sells|which store)\b/i.test(q) && /\b(get|buy|find|sells?|store|shop|pharmacy|refill|nearest|closest)\b/i.test(q);
+  if (sup) {
+    const item = q.replace(/[?.!¿¡]/g, ' ').replace(/\b(where|can|could|do|does|would|should|i|we|you|to|get|buy|find|some|any|the|a|an|nearest|closest|nearby|near|me|my|here|local(ly)?|who|sells?|which|store|shop|is|are|there|place|places|around|in|at|from|examplecounty|salinas|seaside|marina|carmel|pacific grove)\b/gi, ' ').replace(/\s+/g, ' ').trim();
+    $('supnote').innerHTML = `🧰 <b>Nearby places:</b> the <a href="/supplies/?q=${encodeURIComponent(item || q)}">Supplies page</a> lists stores near you that usually carry ${esc(item || 'this')}, with directions. It opens right away.`;
+  }
+  $('supnote').classList.toggle('hidden', !sup);
+  const fd = new FormData(); fd.append('question', q); if (file) fd.append('photo', file, file.name || 'photo.jpg');
+  if (file) $('state').innerHTML = `<span class="spinner"></span>Uploading photo (${(file.size / 1e6).toFixed(1)} MB)…`;
+  let text = '';
+  try {
+    const r = await fetch('/api/ask', { method: 'POST', body: fd });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'The box could not answer right now.'); }
+    const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
+    while (true) {
+      const { value, done } = await reader.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (!chunk.startsWith('data: ')) continue;
+        const ev = JSON.parse(chunk.slice(6));
+        if (ev.type === 'queue') { stopTick(); $('state').innerHTML = `<span class="spinner"></span>You're #${ev.position} in line`; }
+        else if (ev.type === 'status') showWork('Working…');
+        else if (ev.type === 'sources') {
+          $('sources').classList.remove('hidden');
+          $('srclist').innerHTML = ev.sources.map(s => `<li id="src-${s.n}"><a href="${s.link}" target="_blank">${srcLabel(s)}</a><div class="book">${esc(s.book)}</div></li>`).join('') || '<li class="muted">No matching pages found.</li>';
+          $('morelist').innerHTML = ev.more.map(s => `<li><a href="${s.link}" target="_blank">${srcLabel(s)}</a> <span class="muted">· ${esc(s.book)}</span></li>`).join('');
+          $('moredet').classList.toggle('hidden', !ev.more.length);
+        }
+        else if (ev.type === 'token') { text += ev.text; $('answer').innerHTML = render(text); }
+        else if (ev.type === 'done') { stopTick(); $('state').textContent = `Answered in ${ev.seconds} s`; }
+        else if (ev.type === 'error') { stopTick(); $('state').textContent = ev.text; }
+      }
+    }
+  } catch (err) { stopTick(); $('state').textContent = err.message || 'Something went wrong. Please try again.'; }
+  stopTick();
+  $('go').disabled = false;
+};
+</script>
+</body>
+</html>

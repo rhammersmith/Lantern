@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routes · Lantern</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/vendor/maplibre-gl.css">
+<style>
+  #map { height: 46vh; min-height: 280px; border-radius: 14px; border: 1px solid var(--line); margin-top: 12px; }
+  .field { position: relative; margin-top: 10px; }
+  .field label { font-size: 14px; color: var(--muted); display: block; margin-bottom: 4px; }
+  .sugg { position: absolute; left: 0; right: 0; top: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-top: 4px; z-index: 10; max-height: 300px; overflow: auto; box-shadow: var(--shadow); }
+  .sugg button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; font-weight: 500; min-height: 48px; }
+  .sugg button small { display: block; color: var(--muted); font-weight: 400; }
+  .summary { font-size: 20px; font-weight: 700; }
+  ol.steps { padding-left: 22px; } ol.steps li { margin: 6px 0; } ol.steps .d { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="/"><span class="logo">L</span>Lantern</a><span class="where">Routes · California</span></header>
+<main class="wrap">
+  <h1>Directions</h1>
+  <p class="lead">Type a town or place (hospital, fire station, pharmacy, gas, campground…), or tap the map to set a point.</p>
+
+  <div class="field"><label for="from">From</label><input type="search" id="from" placeholder="e.g. Example County" autocomplete="off"><div class="sugg hidden" id="sfrom"></div></div>
+  <div class="field"><label for="to">To</label><input type="search" id="to" placeholder="e.g. hospital Salinas" autocomplete="off"><div class="sugg hidden" id="sto"></div></div>
+  <div class="row">
+    <div class="seg" role="group" aria-label="Travel mode">
+      <button type="button" data-p="car" aria-pressed="true">🚗 Car</button>
+      <button type="button" data-p="foot" aria-pressed="false">🚶 Walk</button>
+      <button type="button" data-p="bike" aria-pressed="false">🚲 Bike</button>
+    </div>
+    <button type="button" class="primary" id="go">Get route</button>
+    <button type="button" id="swap" title="Swap start and end">⇅</button>
+  </div>
+  <div class="small muted" id="tapnote" style="margin-top:8px">Tip: tap the map once to set <b>From</b>, again to set <b>To</b>.</div>
+
+  <div id="map"></div>
+
+  <div class="card hidden" id="result">
+    <div class="summary" id="summary"></div>
+    <div class="small muted">Times assume normal conditions. Roads may be closed or damaged after a disaster. Check before you go.</div>
+    <ol class="steps" id="steps"></ol>
+  </div>
+</main>
+<footer><a href="/">← Home</a> · Map data © OpenStreetMap contributors, OpenMapTiles, OpenFreeMap</footer>
+<script src="/vendor/maplibre-gl.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const HOME = [-121.8947, 36.6002];
+let profile = 'car', pts = { from: null, to: null }, markers = {}, nextTap = 'from';
+
+const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+const map = new maplibregl.Map({ container: 'map', center: HOME, zoom: 9.5, attributionControl: { compact: true } });
+fetch('/api/mapstyle?theme=' + (dark ? 'dark' : 'light')).then(r => r.json()).then(style => {
+  const abs = u => location.origin + u;
+  style.sources.openmaptiles.tiles = style.sources.openmaptiles.tiles.map(abs);
+  style.sources.ne2_shaded.tiles = style.sources.ne2_shaded.tiles.map(abs);
+  style.sprite = abs(style.sprite); style.glyphs = abs(style.glyphs);
+  map.setStyle(style);
+});
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+
+function setPoint(which, lon, lat, label) {
+  pts[which] = { lon, lat, label };
+  $(which).value = label;
+  if (markers[which]) markers[which].remove();
+  markers[which] = new maplibregl.Marker({ color: which === 'from' ? '#2f8a57' : '#b3412e' }).setLngLat([lon, lat]).addTo(map);
+}
+map.on('click', e => {
+  const { lng, lat } = e.lngLat;
+  setPoint(nextTap, lng, lat, `Map point ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+  nextTap = nextTap === 'from' ? 'to' : 'from';
+  if (pts.from && pts.to) getRoute();
+});
+
+for (const which of ['from', 'to']) {
+  let timer;
+  $(which).addEventListener('input', () => {
+    clearTimeout(timer);
+    const q = $(which).value.trim(), box = $('s' + which);
+    if (q.length < 2) { box.classList.add('hidden'); return; }
+    timer = setTimeout(async () => {
+      const c = map.getCenter();
+      const res = await (await fetch(`/api/places?q=${encodeURIComponent(q)}&lat=${c.lat}&lon=${c.lng}`)).json().catch(() => []);
+      box.innerHTML = res.length ? res.map((p, i) => `<button type="button" data-i="${i}">${esc(p.name)}<small>${esc(p.kind)}${p.city ? ' · ' + esc(p.city) : ''} · ${p.miles} mi away</small></button>`).join('')
+                                 : '<button type="button" disabled>No matching places</button>';
+      box.classList.remove('hidden');
+      box.querySelectorAll('button[data-i]').forEach(b => b.onclick = () => {
+        const p = res[+b.dataset.i]; setPoint(which, p.lon, p.lat, p.name); box.classList.add('hidden');
+        map.flyTo({ center: [p.lon, p.lat], zoom: 12 });
+        if (pts.from && pts.to) getRoute();
+      });
+    }, 250);
+  });
+  $(which).addEventListener('blur', () => setTimeout(() => $('s' + which).classList.add('hidden'), 200));
+}
+
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+  profile = b.dataset.p;
+  document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  if (pts.from && pts.to) getRoute();
+});
+$('swap').onclick = () => {
+  const f = pts.from, t = pts.to;
+  if (t) setPoint('from', t.lon, t.lat, t.label); else { pts.from = null; $('from').value = ''; markers.from?.remove(); }
+  if (f) setPoint('to', f.lon, f.lat, f.label); else { pts.to = null; $('to').value = ''; markers.to?.remove(); }
+  if (pts.from && pts.to) getRoute();
+};
+$('go').onclick = () => getRoute();
+
+function fmtTime(min) { return min >= 60 ? `${Math.floor(min / 60)} h ${min % 60} min` : `${min} min`; }
+async function getRoute() {
+  if (!pts.from || !pts.to) { $('summary').textContent = 'Choose a start and an end first.'; $('result').classList.remove('hidden'); return; }
+  $('go').disabled = true; $('summary').innerHTML = '<span class="spinner"></span>Finding a route…'; $('steps').innerHTML = ''; $('result').classList.remove('hidden');
+  try {
+    const r = await fetch(`/api/route?a=${pts.from.lat},${pts.from.lon}&b=${pts.to.lat},${pts.to.lon}&profile=${profile}`);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'No route found.');
+    const mode = { car: 'by car', foot: 'on foot', bike: 'by bike' }[profile];
+    $('summary').textContent = `${d.miles} miles · ${fmtTime(d.minutes)} ${mode}`;
+    $('steps').innerHTML = d.steps.map(s => `<li>${esc(s.text)}${s.miles ? ` <span class="d">· ${s.miles} mi</span>` : ''}</li>`).join('');
+    const gj = { type: 'Feature', geometry: { type: 'LineString', coordinates: d.line } };
+    const draw = () => {
+      if (map.getSource('route')) map.getSource('route').setData(gj);
+      else {
+        map.addSource('route', { type: 'geojson', data: gj });
+        map.addLayer({ id: 'route-casing', type: 'line', source: 'route', paint: { 'line-color': '#ffffff', 'line-width': 8 }, layout: { 'line-cap': 'round', 'line-join': 'round' } });
+        map.addLayer({ id: 'route', type: 'line', source: 'route', paint: { 'line-color': '#2f6bd6', 'line-width': 5 }, layout: { 'line-cap': 'round', 'line-join': 'round' } });
+      }
+    };
+    // A link from another page can ask for a route before the map style has loaded: draw the line once it has.
+    if (map.getStyle()?.sources?.openmaptiles && map.isStyleLoaded()) draw(); else map.once('idle', draw);
+    if (d.bbox) map.fitBounds([[d.bbox[0], d.bbox[1]], [d.bbox[2], d.bbox[3]]], { padding: 40 });
+  } catch (e) { $('summary').textContent = e.message; }
+  $('go').disabled = false;
+}
+// Links from other pages (e.g. Supplies): /routes.html?from=lat,lon&fromname=..&to=lat,lon&toname=..
+(() => {
+  const q = new URLSearchParams(location.search);
+  for (const which of ['from', 'to']) {
+    const v = (q.get(which) || '').split(',').map(Number);
+    if (v.length === 2 && v.every(Number.isFinite) && Math.abs(v[0]) <= 90 && Math.abs(v[1]) <= 180)
+      setPoint(which, v[1], v[0], (q.get(which + 'name') || `${v[0].toFixed(4)}, ${v[1].toFixed(4)}`).slice(0, 120));
+  }
+  if (pts.from && pts.to) getRoute();
+  else if (pts.to) { map.setCenter([pts.to.lon, pts.to.lat]); nextTap = 'from'; }
+})();
+</script>
+</body>
+</html>

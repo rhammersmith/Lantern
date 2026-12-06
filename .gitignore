@@ -1,0 +1,30 @@
+# Secrets and local env
+.env
+*.env
+!/.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# Data that does not belong in this snapshot
+*.db
+*.db-shm
+*.db-wal
+*.zim
+*.gguf
+*.pmtiles
+*.pdf
+logs/
+*.log
+*.bak
+*.bak-*
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

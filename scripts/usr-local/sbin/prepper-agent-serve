@@ -1,0 +1,16 @@
+#!/bin/bash
+# Publish the admin bot on the tailnet only. Retries until Serve is allowed.
+set -u
+while true; do
+  state=$(tailscale status --json 2>/dev/null | python3 -c 'import json,sys
+try:
+    print(json.load(sys.stdin).get("BackendState",""))
+except Exception:
+    print("")' || true)
+  if [ "$state" = "Running" ]; then
+    if tailscale serve --bg 8091; then
+      exit 0
+    fi
+  fi
+  sleep 20
+done

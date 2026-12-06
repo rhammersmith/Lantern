@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lantern</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><a class="home" href="/"><span class="logo">L</span>Lantern</a><span class="where">Offline · Coastal California</span></header>
+<main class="wrap">
+  <h1>Knowledge for when the internet is down</h1>
+  <p class="lead">Everything here runs on this box. No internet or cell service needed.</p>
+
+  <div class="banner"><b>Emergency?</b> If phones work, call <b>911</b> first. This library helps when help is far away. It doesn't replace it.</div>
+
+  <div class="grid">
+    <a class="tile" href="/ask.html"><div class="ico">💬</div><b>Ask</b><span>Ask a question or send a photo. Answers cite the library.</span></a>
+    <a class="tile" href="/translate"><div class="ico">🌐</div><b>Translate</b><span>Translate text or a photo into many languages, offline.</span></a>
+    <a class="tile" href="/library/"><div class="ico">📚</div><b>Library</b><span>Medical, survival, repair, Wikipedia and more (75 books).</span></a>
+    <a class="tile" href="/routes.html"><div class="ico">🧭</div><b>Routes</b><span>Driving, walking and bike directions anywhere in California.</span></a>
+    <a class="tile" href="/supplies/"><div class="ico">🧰</div><b>Supplies</b><span>Where to find medicine, water, fuel, parts and tools near Example County.</span></a>
+    <a class="tile" href="/map.html"><div class="ico">🗺️</div><b>California map</b><span>Pan a street map of California, starting near Salinas. Saved on this box.</span></a>
+    <a class="tile" href="/guides/"><div class="ico">G</div><b>Guides</b><span>Water, power, radio, and first steps for a long outage.</span></a>
+    <a class="tile" href="/california/"><div class="ico">🌲</div><b>California guides</b><span>Earthquake, wildfire, tsunami, gardening and chicken guides.</span></a>
+    <a class="tile" href="/help.html"><div class="ico">🛠️</div><b>Box help</b><span>How to use, fix and look after this box.</span></a>
+    <a class="tile" href="/admin/"><div class="ico">🔐</div><b>Admin</b><span>Check and fix this box. Needs the owner's password.</span></a>
+  </div>
+
+  <div class="status" id="status" aria-live="polite">
+    <span class="pill"><span class="dot" id="d-library"></span>Library</span>
+    <span class="pill"><span class="dot" id="d-ai"></span>Ask (AI)</span>
+    <span class="pill"><span class="dot" id="d-routes"></span>Routes</span>
+    <span class="pill hidden" id="queue"></span>
+  </div>
+
+  <div class="card hidden" id="hotspot-tip">
+    <b>✅ You're connected to Lantern.</b>
+    <ol style="margin:8px 0 0; padding-left:22px">
+      <li>If this opened in a small "sign in" window, tap <b>Done</b> (top right). You'll stay connected.</li>
+      <li>Open <b>Safari</b> or <b>Chrome</b> and go to <b>10.42.0.1</b> (or any web address) for the full box, including photo questions.</li>
+    </ol>
+    <p class="small muted" style="margin:8px 0 0">While you're on this Wi-Fi, other apps won't have internet. That's normal: switch Wi-Fi off when you're done.</p>
+  </div>
+</main>
+<footer>Lantern · Raspberry Pi 5 · Content from Kiwix, FEMA, UC ANR, US Army and others. Check important information in the original sources.</footer>
+<script>
+async function refresh() {
+  try {
+    const s = await (await fetch('/api/status')).json();
+    for (const k of ['library', 'ai', 'routes']) document.getElementById('d-' + k).className = 'dot ' + (s[k] ? 'ok' : 'bad');
+    const q = document.getElementById('queue');
+    if (s.ai_busy) { q.textContent = s.ai_queue > 0 ? `AI busy · ${s.ai_queue} waiting` : 'AI answering a question'; q.classList.remove('hidden'); }
+    else q.classList.add('hidden');
+  } catch (e) { for (const k of ['library', 'ai', 'routes']) document.getElementById('d-' + k).className = 'dot bad'; }
+}
+refresh(); setInterval(refresh, 10000);
+fetch('/api/captive/status').then(r => r.json()).then(s => { if (s.on_hotspot) document.getElementById('hotspot-tip').classList.remove('hidden'); }).catch(() => {});
+</script>
+</body>
+</html>

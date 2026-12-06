@@ -1,0 +1,16 @@
+[Unit]
+Description=Lantern admin bot (Grok or Gemma; Tailscale and /admin)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=BOX_USER
+Group=BOX_USER
+WorkingDirectory=/srv/prepper/agent
+EnvironmentFile=-/etc/prepper-agent.env
+ExecStart=/usr/bin/python3 /srv/prepper/agent/server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

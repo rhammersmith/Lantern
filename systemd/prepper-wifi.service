@@ -1,0 +1,10 @@
+[Unit]
+Description=Lantern hotspot starter and Wi-Fi watchdog
+After=NetworkManager.service prepper-firewall.service
+Wants=NetworkManager.service
+[Service]
+ExecStart=/usr/local/sbin/prepper-wifi-watchdog
+Restart=always
+RestartSec=10
+[Install]
+WantedBy=multi-user.target

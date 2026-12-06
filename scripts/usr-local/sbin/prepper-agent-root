@@ -1,0 +1,58 @@
+#!/bin/bash
+# Privileged actions the admin bot is allowed to ask for. The bot never gets a root shell.
+set -euo pipefail
+
+allowed_unit() {
+  case "$1" in
+    prepper-llm|prepper-llmgate|prepper-kiwix|prepper-web|prepper-routing|prepper-wifi|nginx|prepper-agent|prepper-firewall|tailscaled) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+cmd="${1:-}"
+case "$cmd" in
+  restart)
+    unit="${2:-}"
+    allowed_unit "$unit" || { echo "unit not allowed: $unit" >&2; exit 2; }
+    systemctl restart "$unit"
+    systemctl is-active "$unit"
+    ;;
+  logs)
+    unit="${2:-}"
+    allowed_unit "$unit" || { echo "unit not allowed: $unit" >&2; exit 2; }
+    journalctl -u "$unit" -n 120 --no-pager
+    ;;
+  install-llm)
+    src=/srv/prepper/agent/llm.service
+    test -f "$src"
+    grep -q '^User=BOX_USER$' "$src"
+    grep -q '^ExecStart=/home/BOX_USER/src/llama.cpp/build/bin/llama-server ' "$src"
+    grep -q -- '--host 127.0.0.1' "$src"
+    grep -q -- '--port 8080' "$src"
+    if grep -E -- '--host (0\.0\.0\.0|\[::\]|\*)' "$src"; then
+      echo "refusing a model server bound to a public address" >&2
+      exit 2
+    fi
+    install -o root -g root -m 644 "$src" /etc/systemd/system/prepper-llm.service
+    systemctl daemon-reload
+    systemctl reset-failed prepper-llm || true
+    systemctl restart prepper-llm
+    systemctl is-active prepper-llm
+    ;;
+  smart)
+    # Read-only SSD health (no tests started, no settings changed).
+    smartctl -a /dev/sda 2>&1 || smartctl -a -d sat /dev/sda 2>&1 || true
+    ;;
+  reboot-box)
+    test "${2:-}" = "REBOOT"
+    systemctl reboot
+    ;;
+  shutdown-box)
+    test "${2:-}" = "SHUTDOWN"
+    systemctl poweroff
+    ;;
+  *)
+    echo "unknown command" >&2
+    exit 2
+    ;;
+esac

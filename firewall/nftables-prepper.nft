@@ -1,0 +1,23 @@
+#!/usr/sbin/nft -f
+# Lantern: the open Wi-Fi hotspot (wlan0) may only reach the web server, DNS and DHCP.
+# SSH and everything else stay reachable via Ethernet (eth0) only. No forwarding from the hotspot.
+table inet prepper
+delete table inet prepper
+table inet prepper {
+  chain input {
+    type filter hook input priority 0; policy accept;
+    iifname "wlan0" ct state established,related accept
+    iifname "wlan0" tcp dport 80 accept
+    iifname "wlan0" udp dport { 53, 67 } accept
+    iifname "wlan0" tcp dport 53 accept
+    iifname "wlan0" icmp type echo-request accept
+    iifname "wlan0" meta l4proto tcp counter reject with tcp reset
+    iifname "wlan0" counter reject
+  }
+  chain forward {
+    type filter hook forward priority 0; policy accept;
+    iifname "wlan0" meta l4proto tcp counter reject with tcp reset
+    iifname "wlan0" counter reject
+    oifname "wlan0" counter drop
+  }
+}

@@ -1,0 +1,34 @@
+https://lb.download.kiwix.org/zim/other/archlinux_en_all_maxi_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/devdocs/devdocs_en_docker_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/devdocs/devdocs_en_sqlite_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/devdocs/devdocs_en_git_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/devdocs/devdocs_en_bash_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/devdocs/devdocs_en_python_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/zimit/openwrt.org_en_all_2026-07.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/networkengineering.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/devdocs/devdocs_en_man_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/serverfault.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/other/gentoo_en_all_maxi_2026-07.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/arduino.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/iot.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/zimit/cloudflare.com_en_learning-center_2025-12.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/zimit/www.mankier.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/android.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim
+https://lb.download.kiwix.org/zim/stack_exchange/raspberrypi.stackexchange.com_en_all_2026-10.zim.meta4
+  dir=/srv/prepper/zim

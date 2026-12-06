@@ -1,0 +1,177 @@
+"""What kinds of place usually carry what. OpenStreetMap only says what TYPE a place is, never its stock,
+so everything here is "usually carries"; the page says so. Notes the owner adds (notes.json) are the only
+real stock information.
+
+CATS: key -> (label, OSM tag matches, what it usually has)
+ITEMS: (label, extra search words, [category keys, best first])
+"""
+
+CATS = {
+    "pharmacy":   ("Pharmacy", ["amenity=pharmacy", "healthcare=pharmacy", "shop=chemist"],
+                   "Prescription and over-the-counter medicines, first aid, baby care, glucose meters and test strips, reading glasses, batteries. Pharmacist advice."),
+    "hospital":   ("Hospital / emergency room", ["amenity=hospital", "healthcare=hospital", "emergency=ambulance_station"],
+                   "Emergency care. Ambulance station if marked."),
+    "clinic":     ("Clinic / doctor", ["amenity=clinic", "amenity=doctors", "healthcare=clinic", "healthcare=doctor", "healthcare=centre"],
+                   "Doctors and nurses, wound care, prescriptions, vaccines."),
+    "dentist":    ("Dentist", ["amenity=dentist", "healthcare=dentist"], "Tooth pain, broken teeth, dental infections."),
+    "optician":   ("Optician / eye doctor", ["shop=optician", "healthcare=optometrist"], "Glasses, contact lenses, eye exams."),
+    "medsupply":  ("Medical supply", ["shop=medical_supply", "shop=mobility", "shop=hearing_aids", "healthcare=laboratory"],
+                   "Wheelchairs, walkers, crutches, blood pressure cuffs, wound dressings, hearing aid batteries."),
+    "vet":        ("Veterinarian", ["amenity=veterinary"], "Animal care and animal medicines."),
+    "grocery":    ("Supermarket / grocery", ["shop=supermarket", "shop=greengrocer", "shop=butcher", "shop=deli", "shop=seafood",
+                                             "shop=health_food", "shop=frozen_food", "shop=bakery", "amenity=marketplace"],
+                   "Food, bottled water, baby formula and diapers, bleach and cleaning supplies, basic medicines, batteries, paper goods. Many have an in-store pharmacy."),
+    "convenience":("Convenience store", ["shop=convenience", "shop=kiosk"],
+                   "Snacks, drinks, bottled water, ice, basic medicines, batteries, phone chargers. Small and pricey, but open late."),
+    "general":    ("Big-box / general store", ["shop=department_store", "shop=variety_store", "shop=general", "shop=wholesale", "shop=mall"],
+                   "A bit of everything: food, water, camping gear, tools, batteries, clothing, baby supplies. Larger ones have a pharmacy."),
+    "hardware":   ("Hardware / home improvement", ["shop=hardware", "shop=doityourself", "shop=paint", "shop=trade", "shop=building_materials", "shop=tool_hire"],
+                   "Tools, fasteners, rope, tarps, plumbing and electrical parts, lumber, generators, fuel cans, propane exchange, fire extinguishers, water containers, bleach, sandbags."),
+    "garden":     ("Garden centre", ["shop=garden_centre"], "Seeds, plants, soil, fertilizer, garden tools, hoses."),
+    "farmstand":  ("Farm stand", ["shop=farm"], "Fresh fruit, vegetables and eggs from local farms. Seasonal hours."),
+    "farm":       ("Farm / feed store", ["shop=agrarian"],
+                   "Animal feed, livestock medicines, fencing, seeds, work boots and gloves, water tanks, propane."),
+    "carparts":   ("Auto parts", ["shop=car_parts", "shop=tyres", "shop=motorcycle", "shop=motorcycle_parts"],
+                   "Car batteries, oil, fluids, filters, wipers, bulbs, fuses, tires (tire shops), jumper cables."),
+    "carrepair":  ("Car repair", ["shop=car_repair"], "Mechanics, towing sometimes, tire repair."),
+    "fuel":       ("Gas station", ["amenity=fuel"], "Gasoline, often diesel, sometimes propane. Most have a small store."),
+    "propane":    ("Propane / gas bottles", ["shop=gas"], "Propane refills and tank exchange."),
+    "charging":   ("EV charging", ["amenity=charging_station"], "Charging for electric cars."),
+    "outdoor":    ("Outdoor / sporting goods", ["shop=outdoor", "shop=sports", "shop=hunting", "shop=fishing", "shop=boat"],
+                   "Camping gear, water filters, stoves and fuel, sleeping bags, headlamps, boots, rain gear. Fishing and boat shops: rope, fishing gear, marine parts."),
+    "bike":       ("Bike shop", ["shop=bicycle"], "Bikes, tubes, tires, chains, pumps, locks and repairs. A bike gets you around when fuel runs out."),
+    "guns":       ("Gun store / ammunition", ["shop=weapons", "shop=hunting"],
+                   "Ammunition, firearms, hunting gear, cleaning kits. California needs ID and an ammunition background check at the counter."),
+    "tobacco":    ("Smoke shop / tobacco", ["shop=tobacco", "shop=e-cigarette"], "Cigarettes, cigars, rolling tobacco, vapes, lighters."),
+    "alcohol":    ("Liquor store", ["shop=alcohol", "shop=wine", "shop=beverages"],
+                   "Beer, wine, spirits. Most also sell cigarettes, lighters, ice, snacks and drinks."),
+    "rental":     ("Equipment rental", ["shop=rental"], "Rent generators, pumps, tools, trailers and trucks (U-Haul, Sunbelt, tool sheds)."),
+    "electronics":("Electronics / phones", ["shop=electronics", "shop=mobile_phone", "shop=computer", "shop=hifi", "shop=appliance", "craft=electronics_repair", "shop=radiotechnics"],
+                   "Phone chargers and cables, power banks, batteries, radios, computer parts, repairs."),
+    "pet":        ("Pet supplies", ["shop=pet"], "Pet food, cat litter, leashes, some animal medicines."),
+    "baby":       ("Baby / kids", ["shop=baby_goods", "shop=toys"], "Baby formula, diapers, bottles, baby gear."),
+    "clothing":   ("Clothing / shoes", ["shop=clothes", "shop=shoes", "shop=second_hand", "shop=charity"], "Clothes, shoes, boots, warm layers. Thrift stores are cheap."),
+    "water":      ("Drinking water", ["amenity=drinking_water", "amenity=water_point", "shop=water"],
+                   "Fountains and taps, water refill stores. Treat tap water if there is a boil-water notice."),
+    "foodbank":   ("Food bank / free help", ["amenity=food_bank", "social_facility=food_bank", "amenity=social_facility"],
+                   "Free food and help. Social facilities include shelters and senior services."),
+    "emergency":  ("Fire / police / ranger", ["amenity=fire_station", "amenity=police", "amenity=ranger_station"],
+                   "Emergency help, local information, sometimes water or supplies after a disaster."),
+    "aed":        ("Defibrillator (AED)", ["emergency=defibrillator"], "A public heart defibrillator."),
+    "cash":       ("Bank / ATM", ["amenity=bank", "amenity=atm"], "Cash. ATMs need power and network."),
+    "post":       ("Post office", ["amenity=post_office"], "Mail and shipping."),
+    "community":  ("Community centre / library", ["amenity=community_centre", "amenity=library", "amenity=townhall"],
+                   "Often used as cooling, warming or disaster centres. Libraries have Wi-Fi and power when open."),
+    "laundry":    ("Laundromat", ["shop=laundry"], "Washing machines and dryers."),
+    "trades":     ("Trades (plumber, electrician...)", ["craft=electrician", "craft=plumber", "craft=hvac", "craft=welder", "craft=metal_construction",
+                                                         "craft=carpenter", "craft=key_cutter", "craft=sawmill"],
+                   "Skilled help and their supplies: plumbing, electrical, welding, keys, lumber."),
+    "office":     ("Office / printing", ["shop=stationery", "shop=copyshop"], "Paper, pens, printing, copying."),
+}
+
+ITEMS = [
+    # medicine and health
+    ("Prescription medicine", "prescription rx refill medication meds", ["pharmacy", "clinic", "hospital", "grocery"]),
+    ("Insulin and diabetes supplies", "insulin diabetes diabetic glucose meter test strips lancets syringes", ["pharmacy", "clinic"]),
+    ("Pain and fever medicine", "ibuprofen acetaminophen tylenol advil aspirin painkiller fever pain relief", ["pharmacy", "grocery", "convenience", "general"]),
+    ("Allergy medicine", "antihistamine benadryl allergy epipen epinephrine allergic", ["pharmacy", "grocery", "general"]),
+    ("First aid supplies", "first aid bandage bandages gauze dressing wound tape antiseptic ointment splint kit", ["pharmacy", "grocery", "general", "outdoor", "medsupply"]),
+    ("Oral rehydration / electrolytes", "ors rehydration electrolyte pedialyte diarrhea dehydration", ["pharmacy", "grocery", "convenience"]),
+    ("Medical equipment", "wheelchair walker crutches cane blood pressure cuff oximeter oxygen commode", ["medsupply", "pharmacy"]),
+    ("Glasses and contacts", "glasses reading glasses contacts contact lenses eye", ["optician", "pharmacy"]),
+    ("Hearing aid batteries", "hearing aid batteries", ["medsupply", "pharmacy"]),
+    ("Dental emergency", "tooth toothache dental broken tooth", ["dentist", "pharmacy"]),
+    ("Emergency care", "emergency er injury broken bone bleeding ambulance hospital", ["hospital", "clinic", "emergency"]),
+    ("Doctor / clinic", "doctor clinic nurse checkup vaccine", ["clinic", "hospital"]),
+    ("Defibrillator", "aed defibrillator heart attack cardiac", ["aed", "hospital", "emergency"]),
+    ("Animal medicine / vet", "vet veterinarian animal medicine pet sick dog cat horse livestock", ["vet", "farm", "pet"]),
+    # water and food
+    ("Drinking water", "water bottled water refill drinking jugs", ["water", "grocery", "convenience", "general"]),
+    ("Water filter / purification", "water filter purifier purification tablets treat water", ["outdoor", "hardware", "general"]),
+    ("Water containers / tanks", "water container jerry can tank barrel jug storage", ["hardware", "farm", "outdoor", "general"]),
+    ("Bleach", "bleach chlorine disinfect sanitize", ["grocery", "hardware", "general", "convenience"]),
+    ("Food", "food groceries canned rice beans", ["grocery", "general", "convenience", "farmstand", "foodbank"]),
+    ("Fresh produce and eggs", "fruit vegetables produce eggs farm stand", ["farmstand", "grocery"]),
+    ("Free food", "food bank free food pantry meals help", ["foodbank", "community"]),
+    ("Baby formula and diapers", "baby formula diapers nappies wipes bottles infant", ["grocery", "pharmacy", "general", "baby"]),
+    ("Pet food", "pet food dog food cat food litter", ["pet", "grocery", "farm", "general"]),
+    ("Animal feed", "feed hay chicken feed livestock horse goat", ["farm", "pet"]),
+    ("Ice", "ice cooler", ["convenience", "grocery", "fuel", "alcohol"]),
+    # fuel, power, light
+    ("Gasoline / diesel", "gas gasoline petrol diesel fuel", ["fuel"]),
+    ("Propane", "propane lpg gas bottle tank exchange bbq", ["propane", "hardware", "fuel", "farm", "outdoor"]),
+    ("Fuel cans", "gas can fuel can jerry can", ["hardware", "carparts", "general"]),
+    ("Generator", "generator", ["hardware", "rental", "farm", "general"]),
+    ("Ammunition", "ammo ammunition bullets bullet cartridges cartridge rounds shells shotgun 9mm 22lr reloading primers", ["guns"]),
+    ("Guns and hunting gear", "gun guns firearm firearms rifle pistol handgun shotgun hunting hunter scope holster gunsmith", ["guns", "outdoor"]),
+    ("Cigarettes and tobacco", "cigarettes cigarette smokes tobacco cigars cigar vape vapes vaping nicotine chew dip rolling papers zyn", ["tobacco", "convenience", "fuel", "alcohol", "grocery"]),
+    ("Lighters and matches", "lighter lighters matches butane firestarter", ["convenience", "tobacco", "alcohol", "fuel", "hardware", "outdoor", "grocery"]),
+    ("Beer, wine and liquor", "alcohol beer wine liquor spirits vodka whiskey booze", ["alcohol", "grocery", "convenience"]),
+    ("Rent tools or a trailer", "rent rental rentals trailer truck moving pump pressure washer tool rental", ["rental", "hardware"]),
+    ("Batteries", "batteries aa aaa d battery", ["grocery", "convenience", "pharmacy", "hardware", "general", "electronics"]),
+    ("Phone charger / power bank", "charger cable power bank usb phone", ["electronics", "convenience", "general", "pharmacy"]),
+    ("Solar panel / power station", "solar panel power station inverter", ["hardware", "electronics", "outdoor"]),
+    ("Flashlight / lantern", "flashlight torch lantern headlamp light candles", ["hardware", "outdoor", "general", "grocery"]),
+    ("Radio", "radio weather radio noaa", ["electronics", "hardware", "general", "outdoor"]),
+    ("EV charging", "ev charging electric car charger", ["charging"]),
+    # car and bike
+    ("Car battery", "car battery jump starter jumper cables", ["carparts", "general", "carrepair"]),
+    ("Tires", "tire tyre flat spare puncture", ["carparts", "carrepair"]),
+    ("Motor oil and fluids", "oil motor oil coolant antifreeze brake fluid filter", ["carparts", "fuel", "general"]),
+    ("Car repair", "mechanic car repair tow towing", ["carrepair", "carparts"]),
+    ("Bike parts", "bike bicycle tube tire chain", ["bike", "outdoor", "general"]),
+    # tools and building
+    ("Tools", "tools hammer saw drill wrench screwdriver", ["hardware", "general", "farm"]),
+    ("Chainsaw and chain", "chainsaw chain bar oil", ["hardware", "garden", "farm"]),
+    ("Rope and tarps", "rope cord tarp tarps paracord", ["hardware", "outdoor", "general", "farm"]),
+    ("Plumbing parts", "plumbing pipe fittings valve faucet toilet", ["hardware", "trades"]),
+    ("Electrical parts", "electrical wire extension cord breaker fuse outlet", ["hardware", "trades", "electronics"]),
+    ("Lumber and plywood", "lumber wood plywood boards nails screws", ["hardware", "trades"]),
+    ("Sandbags", "sandbags sand flood", ["hardware", "emergency"]),
+    ("Fire extinguisher", "fire extinguisher", ["hardware", "general"]),
+    ("Duct tape and fasteners", "duct tape tape glue zip ties screws nails bolts", ["hardware", "general"]),
+    ("Seeds and garden supplies", "seeds plants soil fertilizer garden", ["garden", "farm", "hardware"]),
+    ("Fencing and farm supplies", "fencing fence wire posts", ["farm", "hardware"]),
+    # outdoor, clothing, other
+    ("Camping gear", "camping tent sleeping bag stove camp", ["outdoor", "general"]),
+    ("Camp stove fuel", "camp fuel butane isobutane white gas canister", ["outdoor", "hardware", "general"]),
+    ("Fishing gear", "fishing hooks line rod bait", ["outdoor", "general"]),
+    ("Boat and marine parts", "boat marine", ["outdoor"]),
+    ("Warm clothes and boots", "clothes clothing jacket coat boots shoes socks blanket", ["clothing", "general", "outdoor", "farm"]),
+    ("Rain gear", "rain gear poncho raincoat", ["outdoor", "general", "clothing"]),
+    ("Cash", "cash money atm bank", ["cash"]),
+    ("Mail / post office", "mail post shipping", ["post"]),
+    ("Laundry", "laundry laundromat wash", ["laundry"]),
+    ("Shelter / warming centre", "shelter warming cooling centre center evacuation", ["community", "foodbank", "emergency"]),
+    ("Printing / paper", "printing paper copies pens", ["office", "community"]),
+    ("Help / information", "police fire ranger help information", ["emergency", "community"]),
+]
+
+# Brands that are known to be a bigger version of a store type (adds categories, never removes).
+BRAND_EXTRA = {
+    "home depot": ["hardware", "garden"], "lowe's": ["hardware", "garden"], "orchard supply": ["hardware", "garden"],
+    "ace hardware": ["hardware"], "true value": ["hardware"], "harbor freight": ["hardware"],
+    "costco": ["general", "grocery", "pharmacy"], "walmart": ["general", "grocery", "pharmacy"], "target": ["general", "grocery", "pharmacy"],
+    # these chains usually have a pharmacy counter inside
+    "safeway": ["grocery", "pharmacy"], "save mart": ["grocery", "pharmacy"], "nob hill": ["grocery", "pharmacy"], "raley's": ["grocery", "pharmacy"],
+    "cvs": ["pharmacy"], "walgreens": ["pharmacy"], "rite aid": ["pharmacy"],
+    "autozone": ["carparts"], "o'reilly": ["carparts"], "napa": ["carparts"], "pep boys": ["carparts", "carrepair"],
+    "tractor supply": ["farm", "hardware", "pet"], "big 5": ["outdoor", "guns"], "turner's outdoorsman": ["outdoor", "guns"], "turners outdoorsman": ["outdoor", "guns"], "rei": ["outdoor"], "dick's sporting": ["outdoor"],
+    "west marine": ["outdoor"], "petco": ["pet"], "petsmart": ["pet"], "best buy": ["electronics"],
+}
+
+# Extra search words for asking for a kind of place by name ("fire station", "laundromat").
+CAT_WORDS = {
+    "emergency": "fire station firehouse police sheriff ranger cops", "hospital": "er emergency room", "clinic": "doctor urgent care",
+    "fuel": "gas station petrol diesel", "cash": "atm cash money", "community": "library community center town hall cooling warming center",
+    "post": "mail post office usps", "laundry": "laundromat laundry", "aed": "aed defibrillator", "vet": "vet veterinarian animal doctor",
+    "grocery": "grocery store supermarket market", "hardware": "hardware store lumber", "carparts": "auto parts store", "carrepair": "mechanic garage",
+    "foodbank": "food bank pantry shelter", "tobacco": "smoke shop", "alcohol": "liquor store", "guns": "gun shop gun store", "rental": "rental",
+}
+
+# Farm stands whose name says they sell feed or farm supplies are feed stores.
+FEED_NAME = r"(?i)\b(feed|hay\b|ranch supp|farm supp|equipment|irrigation|seeds?\b|tractor)"
+FEED_SHOPS = {"farm", "agrarian", "pet", "garden_centre"}   # the name rule only applies to these shop types
+
+# Places with no name that are still worth listing (taps, gas stations, AEDs).
+UNNAMED_OK = {"water", "fuel", "aed", "charging", "cash", "emergency"}

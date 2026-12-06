@@ -1,0 +1,127 @@
+#!/bin/bash
+# Lantern Wi-Fi watchdog: keeps the Lantern hotspot up on wlan0 (10.42.0.1).
+#
+# The Pi 5 onboard Wi-Fi (CYW43455 / brcmfmac) can fail to start AP mode:
+# NetworkManager then logs "Hotspot network creation took too long"
+# (reason: supplicant-timeout) and leaves the connection down. From
+# 2026-11-27 19:13 PT, an idle "refresh" (nmcli con down / up) triggered
+# that failure, and simply retrying `nmcli con up` did not recover for
+# ~24 hours. This script no longer bounces a healthy AP. After two failed
+# starts it reloads only the Wi-Fi driver (not ethernet or Tailscale).
+#
+#   AP not up, chip present     -> nmcli con up prepper-hotspot
+#   two failed starts           -> reload brcmfmac, then try again
+#   wlan0 missing (fw crash)    -> reload brcmfmac
+#   wlan0 missing for 5+ min    -> reboot, at most once per hour
+LOG=/srv/prepper/logs/wifi-watchdog.log
+STAMP=/var/lib/prepper-wifi-last-reboot
+CONN=prepper-hotspot
+fails=0
+missing_since=0
+last_reload=0
+
+log() { echo "$(date "+%F %T") $*" >> "$LOG"; }
+
+redact() { sed -E 's/(psk|password|secret)=[^[:space:]]+/\1=REDACTED/Ig'; }
+
+conn_state() {
+  nmcli -t -f GENERAL.STATE con show "$CONN" 2>/dev/null | awk -F: '{print $2}'
+}
+
+ap_is_up() {
+  echo "$(conn_state)" | grep -q "^activated" || return 1
+  ip -4 -o addr show dev wlan0 2>/dev/null | grep -q " 10.42.0.1/" || return 1
+  /usr/sbin/iw dev wlan0 info 2>/dev/null | grep -q "type AP" || return 1
+  return 0
+}
+
+bring_up() {
+  local out rc state
+  state=$(conn_state)
+  case "$state" in
+    activating*)
+      log "connection stuck activating ($state) -> taking it down first"
+      timeout 15 nmcli con down "$CONN" >/dev/null 2>&1 || true
+      sleep 2
+      ;;
+  esac
+  out=$(timeout 30 nmcli con up "$CONN" 2>&1)
+  rc=$?
+  if [ $rc -eq 0 ] && ap_is_up; then
+    log "hotspot started"
+    fails=0
+    return 0
+  fi
+  out=$(printf '%s' "${out:-timeout or empty}" | redact | tr '\n' ' ')
+  log "hotspot start failed rc=$rc state=$(conn_state) out=$out"
+  fails=$((fails + 1))
+  return 1
+}
+
+reload_driver() {
+  local now elapsed
+  now=$(date +%s)
+  elapsed=$(( now - last_reload ))
+  if [ "$last_reload" -ne 0 ] && [ "$elapsed" -lt 60 ]; then
+    log "driver reload skipped (last was ${elapsed}s ago)"
+    return 1
+  fi
+  log "reloading Wi-Fi driver (brcmfmac only)"
+  timeout 10 nmcli con down "$CONN" >/dev/null 2>&1 || true
+  # Do not unload ethernet or tailscale modules.
+  modprobe -r brcmfmac_cyw brcmfmac 2>/dev/null || true
+  sleep 3
+  modprobe brcmfmac
+  sleep 12
+  last_reload=$(date +%s)
+  if ip link show wlan0 >/dev/null 2>&1; then
+    log "wlan0 is back after driver reload"
+    return 0
+  fi
+  log "wlan0 still missing after driver reload"
+  return 1
+}
+
+if ! ip link show wlan0 >/dev/null 2>&1; then
+  log "wlan0 not yet present at start, waiting up to 20s"
+  for _ in 1 2 3 4; do
+    sleep 5
+    ip link show wlan0 >/dev/null 2>&1 && break
+  done
+fi
+
+while true; do
+  if ip link show wlan0 >/dev/null 2>&1; then
+    missing_since=0
+    if ap_is_up; then
+      fails=0
+    else
+      log "hotspot not active (state=$(conn_state)) -> starting it"
+      if ! bring_up; then
+        if [ "$fails" -ge 2 ]; then
+          log "two failed starts -> reloading driver"
+          if reload_driver; then
+            bring_up || true
+          fi
+        fi
+      fi
+    fi
+  else
+    now=$(date +%s)
+    [ "$missing_since" = 0 ] && missing_since=$now
+    log "wlan0 missing (firmware crash?) -> reloading Wi-Fi driver"
+    reload_driver || true
+    if ! ip link show wlan0 >/dev/null 2>&1 && [ $(( now - missing_since )) -ge 300 ]; then
+      last=$(cat "$STAMP" 2>/dev/null || echo 0)
+      if [ $(( now - last )) -ge 3600 ]; then
+        log "wlan0 gone for 5+ minutes -> rebooting"
+        echo "$now" > "$STAMP"
+        sync
+        systemctl reboot
+      else
+        log "wlan0 still gone, but rebooted less than an hour ago -> waiting"
+      fi
+    fi
+  fi
+  sleep 30
+done

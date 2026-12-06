@@ -1,0 +1,14 @@
+#!/bin/bash
+# prepper-restart [web|library|ai|routing|hotspot|all] - restart part of Lantern (needs sudo).
+set -e
+[ "$(id -u)" = 0 ] || { echo "Run with sudo: sudo prepper-restart ${1:-all}"; exit 1; }
+case "${1:-all}" in
+  web)      systemctl restart prepper-web nginx ;;
+  library|kiwix) systemctl restart prepper-kiwix ;;
+  ai|llm)   systemctl restart prepper-llm; echo "AI model loading, ready in ~30 s" ;;
+  routing|routes) systemctl restart prepper-routing ;;
+  hotspot|wifi) nmcli con down prepper-hotspot >/dev/null 2>&1 || true; sleep 2; nmcli con up prepper-hotspot; systemctl restart prepper-wifi ;;
+  all)      systemctl restart prepper-kiwix prepper-llm prepper-routing prepper-web nginx prepper-firewall prepper-wifi; echo "All restarted; AI ready in ~30 s" ;;
+  *) echo "Usage: sudo prepper-restart [web|library|ai|routing|hotspot|all]"; exit 1 ;;
+esac
+echo "Done. Check with: prepper-status"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Lantern AI queue (admin requests go first)
+After=network.target prepper-llm.service
+[Service]
+User=BOX_USER
+ExecStart=/usr/bin/python3 /srv/prepper/agent/llmgate.py
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target

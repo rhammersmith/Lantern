@@ -1,0 +1,11 @@
+[Unit]
+Description=Lantern web backend (Ask, places, routes)
+After=network.target prepper-kiwix.service prepper-llm.service prepper-routing.service
+[Service]
+User=BOX_USER
+WorkingDirectory=/srv/prepper/ask
+ExecStart=/srv/prepper/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8000 --workers 1 --timeout-keep-alive 30
+Restart=always
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

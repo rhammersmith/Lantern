@@ -1,0 +1,13 @@
+[Unit]
+Description=Expose Lantern admin bot on Tailscale
+After=tailscaled.service prepper-agent.service
+Wants=tailscaled.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/prepper-agent-serve
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

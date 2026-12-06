@@ -11,6 +11,9 @@ FOLDERS = {
 }
 ZIM = sys.argv[1] if len(sys.argv) > 1 else "california"
 FOLDER = FOLDERS[ZIM]
+# 2026-12-06 content: incremental mode. "index_local_pdfs.py books --only a.pdf b.pdf" re-indexes just those files
+# and leaves the rest of the folder's entries alone (no OCR/pdftotext pass over the whole folder).
+ONLY = set(sys.argv[sys.argv.index("--only") + 1:]) if "--only" in sys.argv else None
 TITLES = {
  "earthquake-staying-safe-central-coast.pdf": "Staying Safe Where the Earth Shakes — Central Coast Edition (Earthquake Country Alliance)",
  "wildfire-ready-set-go-santa-cruz-2024.pdf": "Ready, Set, Go! Wildfire Action Plan (Santa Cruz County, 2024)",
@@ -52,6 +55,9 @@ TITLES = {
  "sci-how-to-make-use-and-enjoy-solar-cookers-10th-ed.pdf": "How to Make, Use and Enjoy Solar Cookers (Solar Cookers International, 10th ed., 2004)",
  "fema-red-cross-repairing-your-flooded-home.pdf": "Repairing Your Flooded Home (FEMA / American Red Cross)",
  "doj-cops-burglary-of-single-family-houses.pdf": "Burglary of Single-Family Houses (U.S. DOJ COPS, Problem-Oriented Guides No. 18)",
+ "niaid-food-allergy-guidelines-patient-summary-2011.pdf": "Food Allergy Guidelines, Summary for Patients: anaphylaxis and epinephrine (NIAID / NIH, 2011)",
+ "lantern-ref-anaphylaxis.pdf": "Severe allergic reaction (anaphylaxis): epinephrine and calling 911 - quick reference (NIAID / NIH)",
+ "lantern-ref-dry-food-storage.pdf": "How long does rice and dry food last in storage - quick reference (USDA FoodKeeper)",
 }
 import tempfile, glob
 def title_for(name):
@@ -72,13 +78,17 @@ def ocr_pages(path):
         return out
 
 db = sqlite3.connect("/srv/prepper/index/pdf.db")
-old = [r[0] for r in db.execute("SELECT id FROM docs WHERE zim = ?", (ZIM,))]
+if ONLY:
+    old = [r[0] for r in db.execute("SELECT id FROM docs WHERE zim = ? AND path IN (%s)" % ",".join("?" * len(ONLY)), (ZIM, *ONLY))]
+else:
+    old = [r[0] for r in db.execute("SELECT id FROM docs WHERE zim = ?", (ZIM,))]
 if old:
     q = ",".join(map(str, old))
     db.execute(f"DELETE FROM pages WHERE doc_id IN ({q})"); db.execute(f"DELETE FROM docs WHERE id IN ({q})")
 n = pg = 0
 for f in sorted(os.listdir(FOLDER)):
     if not f.lower().endswith(".pdf"): continue
+    if ONLY and f not in ONLY: continue
     txt = subprocess.run(["pdftotext", "-q", os.path.join(FOLDER, f), "-"], capture_output=True).stdout.decode("utf-8", "ignore")
     pages = [re.sub(r"[ \t]+", " ", p).strip() for p in txt.split("\f")]
     if sum(len(p) for p in pages) < 200:

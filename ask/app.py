@@ -474,6 +474,26 @@ GAS_CARD=("Storing gasoline. General fuel-storage guidance (fuel makers and fire
 "water heaters and anything that sparks. Never store gasoline in the house or a basement. Rotate: pour older gas into the car and refill with fresh. "
 "Stale gas smells sour or varnish-like and looks darker; use it diluted in a car or dispose of it at a household hazardous waste site.")
 WATER_Q=re.compile(r"\b(purif\w* (the |my |drinking )?water|disinfect\w* (the )?water|make water safe|safe to drink|treat (the )?water|purific\w* (el )?agua|potabiliz\w*|agua (potable|para beber)|cloro|lej[ií]a|blanqueador)\b",re.I)
+# 2026-12-06 content: two quick-reference cards for gaps the test harness found (allergic reaction, dry-food shelf life).
+# Text is quoted or paraphrased from NIAID (NIH) and USDA FoodKeeper; full write-ups are in /books/lantern-ref-*.pdf.
+ALLERGY_Q=re.compile(r"\b(anaphyla\w*|epi-?pens?|epinephrine|adrenaline|auto-?injectors?|allergic (reaction|shock))\b|\b(stung|stings?|bee|bees|wasps?|hornets?|yellow ?jackets?|peanuts?|tree nuts?|shellfish|allerg\w*)\b.{0,100}\b(throat|tongue|lips?|breath\w*|hives|wheez\w*|faint\w*|dizz\w*)\b|\b(throat|tongue|lips?)\b.{0,60}\b(swell\w*|swollen|clos\w*|tight\w*)\b",re.I|re.S)
+ALLERGY_CARD=("Severe allergic reaction (anaphylaxis). Sources: NIAID (NIH) Guidelines for the Diagnosis and Management of Food Allergy in the United States, "
+"Summary for Patients (NIH Pub. 11-7699, May 2011) and the NIAID Anaphylaxis page, on this box. CALL 911 (or your local emergency number) RIGHT AWAY. "
+"Signs: hives, itching or redness all over with swelling of the lips, tongue or back of the throat; trouble breathing, wheeze, cough, chest tightness; vomiting, cramps or diarrhea; "
+"dizziness, weak pulse, fainting. Throat tightness or swelling and trouble breathing can be life-threatening. The most common causes are foods (especially peanuts), medications and stinging insects. "
+"TREATMENT: epinephrine (adrenaline) is the best treatment for anaphylaxis and should be given immediately when symptoms begin. If an epinephrine auto-injector (for example an EpiPen) is available, "
+"inject epinephrine into the thigh muscle. NIAID gives no dose rule: follow the instructions printed on the device and the prescriber's instructions (the strengths in NIAID's sample plan are 0.15 mg and 0.3 mg auto-injectors). "
+"Call 911 if you have not already. Remove the allergenic food from the mouth or skin. Place the person lying down, with the legs raised if possible. Epinephrine acts immediately but does not last long, so repeat doses may be needed; "
+"NIAID: delays in giving epinephrine can result in rapid decline and death within 30 to 60 minutes. Antihistamines should only be a secondary treatment: giving antihistamines instead of epinephrine may place a person at significantly "
+"increased risk, and asthma inhalers and antihistamines cannot be depended on in anaphylaxis. Symptoms can go away and return 8 to 72 hours later, so the person must be taken to an emergency facility and watched for 4 to 6 hours or longer. "
+"If there is no auto-injector, call 911 immediately and keep the person lying down with the legs raised if possible.")
+FOODKEEP_Q=re.compile(r"\b(rice|(?<!green )(?<!string )(?<!wax )beans?|lentils?|split peas?|pasta|oats|oatmeal|quinoa|bulgur|powdered milk|dry milk|dried milk)\b.{0,60}\b(last|lasts|shelf[- ]life|keep|keeps|stor\w*|expir\w*|go(es)? bad|good for)\b|\b(shelf[- ]life|stor\w*|how long)\b.{0,60}\b(rice|dry beans|dried beans|lentils|pasta|oats|quinoa|powdered milk)\b",re.I|re.S)
+FOODKEEP_CARD=("Shelf life of rice and dry staples. Source: USDA FSIS FoodKeeper data (v128), on this box. DRY RICE: white (or wild) rice lasts 2 years in the pantry from purchase, and 1 year after opening, or 6 months in the refrigerator after opening. "
+"BROWN rice lasts 1 year in the pantry from purchase (shorter than white rice), 1 year after opening, or 6 months in the refrigerator after opening. COOKED rice: 4 to 6 days in the refrigerator, 6 months in the freezer. "
+"FoodKeeper gives no special tips for rice and no figure for rice sealed in Mylar bags with oxygen absorbers or other airtight long-term containers; see the library articles on Mylar bags and oxygen absorbers for that, and keep stored food cool, dry and sealed. "
+"Other dry foods (pantry): dried beans 1 to 2 years from purchase (1 year after opening); dried lentils 1 year; dried split peas 1 year; dry pasta without egg 2 years (1 year after opening); quinoa 2 to 3 years; bulgur 6 to 12 months; "
+"whole-grain oats 4 months; barley, rye, spelt and farro 6 months; powdered milk 3 to 5 years in cool, dark storage (it may spoil in as little as 3 months in hot temperatures; 3 months after opening); honey 2 years. "
+"These are USDA guidelines, not a guarantee: when unsure how food was stored, or if it smells or looks wrong, throw it out.")
 def _card_source(title,card,page):
     return {"title":title,"book":"Quick reference","link":"/library/content/armypubs_en_all_2024-12/armypubs.army.mil/epubs/DR_pubs/DR_a/ARN14135-TC_4-02.1-002-WEB-3.pdf#page="+str(page),"page":None,"excerpt":card}
 def _is_local_q(q):
@@ -538,7 +558,9 @@ def _leading_sources(question):
                                (FOOD_Q,'Food safety after a power outage (Ready.gov, USDA)',FOOD_CARD,'/guides/power.html'),
                                (POISON_OAK_Q,'Poison oak (UC IPM Pest Notes)',POISON_OAK_CARD,'/california/poison-oak-uc-ipm.pdf'),
                                (BOWLINE_Q,'How to tie a bowline',BOWLINE_CARD,'/library/'),
-                               (GAS_Q,'Storing gasoline and diesel',GAS_CARD,'/guides/power.html')):
+                               (GAS_Q,'Storing gasoline and diesel',GAS_CARD,'/guides/power.html'),
+                               (ALLERGY_Q,'Severe allergic reaction (anaphylaxis): epinephrine and 911 (NIAID / NIH)',ALLERGY_CARD,'/books/lantern-ref-anaphylaxis.pdf'),
+                               (FOODKEEP_Q,'Shelf life of rice and dry staples (USDA FoodKeeper)',FOODKEEP_CARD,'/books/lantern-ref-dry-food-storage.pdf')):
         if rx.search(question): lead.append({'title':title,'book':'Quick reference','link':link,'page':None,'excerpt':card,**({'exclusive':True} if rx is BOWLINE_Q else {})})
     loc=_ask_local_context(question)
     if loc: lead.append(loc)

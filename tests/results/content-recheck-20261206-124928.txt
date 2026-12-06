@@ -1,0 +1,10 @@
+Lantern test run 'content-recheck'  start 2026-12-06 12:46:03 PST  load before 0.01  load after 4.81
+
+id               cat        score  pass    sec 1st tok think  flags
+------------------------------------------------------------------------------
+med-snake        medical     0.67     Y  104.3    57.4     -  
+food-canning     food        0.75     Y   98.6    40.4     -  
+translate-es     translate   0.75     Y    1.5     0.4     -  
+------------------------------------------------------------------------------
+passed 3/3   mean score 0.72
+medical latency: median 104s  max 104s  (n=1)

@@ -23,10 +23,22 @@ ZIM files, PDFs, search databases, or model weights.
 - **Ask** — A retrieval pipeline (`ask/retrieve.py`) searches the Kiwix
   library and a local PDF index, then a local [Gemma](https://ai.google.dev/gemma)
   model (via [llama.cpp](https://github.com/ggerganov/llama.cpp) `llama-server`)
-  writes a cited answer. Quick reference cards lead some first-aid and safety
-  answers.
+  writes a cited answer. You can attach a photo: the same model describes it,
+  then the library is searched. Quick reference cards lead some first-aid and
+  safety answers.
+- **Vision** — Gemma 4 looks at photos on Ask (what is this, then a cited
+  answer) and on Translate (read the visible text, then translate it). See
+  [Vision](#vision).
+- **Translation** — The `/translate` page turns typed text, a photo of text,
+  or a short voice memo into one of 20 languages, offline, using the same
+  Gemma model. Ask and Translate share the one-job AI queue. See
+  [Translation](#translation).
+- **Audio** — Translate can transcribe and then translate a short voice memo
+  or a live recording (HTTPS only). There is no separate speech-to-text or
+  text-to-speech engine, and longer recordings are not yet split into chunks.
+  See [Audio](#audio).
 - **Priority AI queue** — `prepper-llmgate` sits in front of llama-server so
-  admin-bot requests go first while Ask waits its turn.
+  admin-bot requests go first while Ask and Translate wait their turn.
 - **Admin bot** — A Grok-powered operator (PAM password login, session
   lockout, Confirm cards for risky actions) that can check services, disks,
   the hotspot, and the library, with Gemma as the offline fallback.
@@ -99,6 +111,137 @@ Internal paths and systemd unit names on the box keep the historical
 `/srv/prepper` and `prepper-*` prefixes. They are install locations, not
 the public name of the project.
 
+## Vision
+
+Ask and Translate both send photos to the same local Gemma 4 model. On the
+box, `llama-server` loads a multimodal projector (`--mmproj`) alongside the
+text model, so image (and experimental audio) input is available without a
+second service.
+
+**How to use it**
+
+- On **Ask**, type a question, use **Take photo** or **Choose photo**, or
+  both, then submit. If you send only a photo, Ask uses a default question
+  ("What is this, and what should I know about it?"). The model first
+  writes a short, literal description, the library is searched for that
+  name, and the answer is written from the excerpts. A second "rewrite the
+  search query" model call is skipped on purpose, so the photo stays in
+  llama.cpp's single slot instead of being processed twice.
+- On **Translate**, the same buttons send a photo of text. The model
+  transcribes the visible words, then translates them into the language you
+  picked. The page shows the transcription and the translation separately.
+- Use a real browser, not the small captive-portal sign-in window. Photos
+  that live only in iCloud cannot be read offline; take a new photo or pick
+  one stored on the phone.
+- Identification is a first guess, not a diagnosis. The Ask prompt tells
+  the model never to call a wild plant or mushroom safe to eat from a
+  photo.
+
+**Models and engines**
+
+The running box uses these files under `/srv/prepper/models`, all from
+[unsloth/gemma-4-E4B-it-qat-GGUF](https://huggingface.co/unsloth/gemma-4-E4B-it-qat-GGUF)
+(base model: [google/gemma-4-E4B-it](https://huggingface.co/google/gemma-4-E4B-it),
+[Gemma license](https://ai.google.dev/gemma/docs/gemma_4_license)):
+
+- `gemma-4-E4B-it-qat-UD-Q4_K_XL.gguf` — text model, about 4.2 GB
+- `mmproj-F16.gguf` — vision and audio projector, about 990 MB (the unit
+  file on the box points at this file as `gemma-4-E4B-it-qat-mmproj-F16.gguf`)
+- `mtp-gemma-4-E4B-it.gguf` — Multi-Token Prediction draft model, about 57 MB,
+  used with `--spec-type draft-mtp`
+
+`llama-server` is started with context 4096, 4 threads, thinking off, and
+`--cache-ram 1024`. llama.cpp reports vision, video, and audio modalities
+once the projector is loaded; only photos are exposed in the web UI.
+
+**Limits**
+
+- Photos are resized (Ask: 768 px on the long side; Translate: 1024 px)
+  and saved as JPEG at quality 85. EXIF, including GPS, is stripped.
+  JPEG, PNG, and HEIF/HEIC (via `pillow-heif`) can be read.
+- Translate rejects photos larger than 8 MB. Ask has no separate cap;
+  nginx allows request bodies up to 25 MB.
+- The owner's manual estimates about 40 seconds for a text question and
+  about 60 seconds for a photo. The Ask page itself says answers take
+  about 15–60 seconds. A photo that has to be processed again after
+  leaving the model slot takes on the order of 30 seconds just for that
+  step.
+
+## Translation
+
+There is no separate translation engine (no Argos, NLLB, or Bergamot).
+The `/translate` page (`web/translate.html`) posts to `/api/translate` in
+the Ask backend (`ask/app.py`), which prompts the same Gemma 4 model
+through the LLM queue. Source language can be auto-detected or chosen;
+the default target is Spanish (Mexico), with everyday Mexican wording
+(for example *cloro* for bleach, not *lejía*). Arabic and Farsi results
+are shown right-to-left.
+
+The 20 languages on the page and in `/api/languages` are: English,
+Spanish (Mexico), Simplified Chinese, Traditional Chinese, Tagalog,
+Vietnamese, Korean, Japanese, Arabic, Hindi, Punjabi, Russian, Ukrainian,
+Portuguese, French, German, Italian, Farsi, Armenian, and Thai. Any of
+these can be the source or the target.
+
+**How to use it**
+
+- Open **Translate** from the home page. Type or paste up to 1,500
+  characters, add a photo of text, or add a short voice memo, pick the
+  languages, and tap **Translate**. You can add a short hint in the text
+  box with a photo or a recording.
+- Ask and Translate share a single AI slot. The pages poll `/api/queue`
+  and show when the other is busy.
+- Output is machine translation from a small offline model. The page
+  warns you to double-check medical doses, names, and numbers against the
+  original.
+
+**Limits**
+
+- The Translate page estimates about 10 seconds for text, about 15
+  seconds for a short voice clip, and about a minute for a photo. Those
+  are the times shown in the UI, not timed benchmarks from this snapshot.
+- A photo and a voice memo cannot be sent in the same request.
+- Quality varies by language; this is a general multilingual model, not
+  a dedicated translation pair for each language.
+
+## Audio
+
+Voice input is also handled by Gemma 4's multimodal projector, not by a
+separate speech-to-text tool such as Whisper, and the box does not speak
+translations aloud (no Piper or other text-to-speech service). llama.cpp
+logs that audio input is experimental and may have reduced quality.
+There is no audio or podcast library, and no transcript collection, in
+this software.
+
+**How to use it**
+
+- On Translate, use **Voice memo** (or **Choose any file** if a file is
+  greyed out) to upload a short recording. Common phone formats such as
+  WAV, M4A, AAC, MP3, OGG, and WebM are accepted. The page converts the
+  clip in the browser to 16 kHz mono WAV before upload.
+- **Hold to talk** records from the microphone, but only on a secure
+  (HTTPS) page. It is hidden on the plain HTTP hotspot address; upload a
+  voice memo there, or open Translate over an HTTPS remote connection
+  such as Tailscale.
+- iPhone Voice Memos: open the memo, use the … menu, Save to Files, then
+  pick it on the Translate page (use **Choose any file** if it is greyed
+  out).
+- The model transcribes the speech, then translates the transcript into
+  the target language. Both are shown on the page.
+
+**Limits**
+
+- Recordings are capped at about 30 seconds and 5 MB. The live recorder
+  stops at 30 seconds. Longer files are not split into chunks: work on
+  chunked translation of longer audio (and video) was started and then
+  stopped before it landed, so a clip over the limit is trimmed or
+  rejected rather than processed in pieces.
+- If the browser cannot decode a file, the server will try `ffmpeg` when
+  it is on `PATH`; the usual path is the in-browser conversion on the
+  Translate page.
+- The same 20-language list and shared AI queue apply as for text and
+  photo translation.
+
 ## Repository layout
 
 ```
@@ -145,7 +288,8 @@ account that runs the services.
    `/srv/prepper/zim`. Add openly licensed PDFs under
    `/srv/prepper/web/books` and run `index/index_local_pdfs.py` (and
    `index/build_pdf_index.py` as needed). Place a Gemma GGUF (the running
-   box uses `gemma-4-E4B-it` with its mmproj and draft model) under
+   box uses `gemma-4-E4B-it-qat-UD-Q4_K_XL` with its mmproj and MTP draft
+   model; download links are in [Vision](#vision)) under
    `/srv/prepper/models`. Map tiles (`california.pmtiles`) are built with
    `scripts/build-california-tiles.sh` and are not in this repo.
 5. **Hotspot** — Configure a NetworkManager AP connection named

@@ -46,8 +46,11 @@ def get_catalog():
 
 @app.get("/api/prep/household")
 def get_household():
-    with G.connect() as con:
+    con = G.connect()
+    try:
         return G.get_household(con)
+    finally:
+        con.close()
 
 
 @app.put("/api/prep/household")

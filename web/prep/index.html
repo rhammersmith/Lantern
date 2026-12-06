@@ -255,7 +255,7 @@ function renderSurvey() {
     const r = rowFor(it.id) || {}, st = r.status || '', n = needed(it, nm[it.id].days);
     return `<div class="item" data-id="${it.id}">
       <div><span class="prio ${nm[it.id].priority}">${nm[it.id].priority}</span> <span class="n">${esc(it.name)}</span><span class="saved" id="sv-${it.id}"></span></div>
-      <div class="need">Need about ${fmt(n)} ${esc(it.unit)} (${fmt(it.rule.amount)} ${RULE[it.rule.kind]}${it.rule.kind.endsWith('per_day') ? ' × ' + nm[it.id].days + ' days' : ''})</div>
+      <div class="need">${it.unit === 'done' ? 'A task: tap “Have enough” once it’s done.' : `Need about ${fmt(n)} ${esc(it.unit)} (${fmt(it.rule.amount)} ${RULE[it.rule.kind]}${it.rule.kind.endsWith('per_day') ? ' × ' + nm[it.id].days + ' days' : ''})`}</div>
       ${it.notes ? `<details><summary>Why and how</summary>${esc(it.notes)} <a href="${esc(it.source)}" target="_blank" rel="noopener">Source</a></details>` : ''}
       <div class="seg">${['enough', 'some', 'none'].map(s => `<button data-s="${s}" aria-pressed="${st === s}">${{enough: 'Have enough', some: 'Some', none: 'None'}[s]}</button>`).join('')}</div>
       <div class="some ${st === 'some' ? '' : 'hidden'}">
@@ -297,7 +297,7 @@ async function loadGaps() {
       <div class="sum"><span class="pill">${g.summary.gaps} to get</span><span class="pill">${g.summary.critical_gaps} critical</span><span class="pill">${g.summary.covered} covered</span></div>`;
     const open = g.gaps.filter(x => !x.covered), done = g.gaps.filter(x => x.covered);
     const row = x => `<tr class="${x.flags.join(' ')}"><td><span class="prio ${x.priority}">${x.priority}</span> <b>${esc(x.name)}</b>${x.surveyed ? '' : ' <span class="small muted">(not answered)</span>'}${x.flags.map(f => ` <span class="flag ${f}">${f === 'expiring' ? 'soon' : f}</span>`).join('')}<div class="small muted">${esc(catName(x.category))} · <a href="${esc(x.source)}" target="_blank" rel="noopener">source</a></div></td>
-      <td class="num">${fmt(x.short)} ${esc(x.unit)}<div class="small muted">have ${fmt(x.have)} of ${fmt(x.needed)}</div></td></tr>`;
+      <td class="num">${x.unit === 'done' ? 'To do' : `${fmt(x.short)} ${esc(x.unit)}<div class="small muted">have ${fmt(x.have)} of ${fmt(x.needed)}</div>`}</td></tr>`;
     let html = open.length ? `<table class="gl"><thead><tr><th>Item</th><th style="text-align:right">Still need</th></tr></thead><tbody>${open.map(row).join('')}</tbody></table>`
       : '<p><b>✅ Nothing missing for this scenario.</b></p>';
     if (g.expiry_alerts.length) html += `<h2>Check dates</h2><ul>${g.expiry_alerts.map(a => `<li><span class="flag ${a.flag}">${a.flag === 'expiring' ? 'soon' : a.flag}</span> ${esc(a.name)} · ${esc(a.expires)}${a.location ? ' · ' + esc(a.location) : ''}</li>`).join('')}</ul>`;

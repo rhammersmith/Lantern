@@ -83,3 +83,6 @@ select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .outbox[dir=rtl], textarea[dir=rtl] { text-align: right; }
 
 .qstatus { font-size: 14.5px; color: var(--muted); margin: 0 0 14px; min-height: 1.4em; }
+/* Lantern logo */
+header.top img.logo { width: 28px; height: 28px; border-radius: 7px; display: block; background: none; }
+.hero-logo { display: block; margin: 4px auto 0; width: 180px; height: 180px; border-radius: 24px; }

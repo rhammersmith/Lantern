@@ -1,3 +1,5 @@
+<p align="center"><img src="assets/lantern-logo.jpg" alt="Lantern" width="260"></p>
+
 # Lantern
 
 **An offline knowledge and AI box.**

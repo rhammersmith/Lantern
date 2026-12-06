@@ -1465,7 +1465,7 @@ def chat_gemma(session, state, message, note=""):
 
 PAGE = """<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lantern admin</title>
+<title>Lantern admin</title><link rel="icon" href="/favicon.ico" sizes="32x32 16x16"><link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   :root { color-scheme: light; }
   body { margin: 0; font: 16px/1.45 Iowan Old Style, Palatino, Palatino Linotype, serif; background: #f4f0e6; color: #1c1915; }
@@ -1615,7 +1615,7 @@ document.getElementById("out").onclick = async () => { await fetch("logout", {me
 </script></body></html>"""
 
 LOGIN = """<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lantern admin</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lantern admin</title><link rel="icon" href="/favicon.ico" sizes="32x32 16x16"><link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>body{font:16px/1.4 ui-sans-serif,system-ui,sans-serif;background:#f4f0e6;color:#1c1915;margin:0;padding:2rem 1rem}
 main{max-width:24rem} input,button{font:16px ui-sans-serif,system-ui,sans-serif;padding:.55rem;box-sizing:border-box;width:100%;margin:.3rem 0}
 button{background:#243226;color:#f4f0e6;border:0} .err{color:#8a1f11} a{color:#5c564c}</style></head>

@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owner's manual · Lantern</title>
 <link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32 16x16">
+<link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
   .toc { columns: 2; column-gap: 24px; padding-left: 20px; margin: 8px 0 0; }
   @media (max-width: 520px) { .toc { columns: 1; } }
@@ -33,7 +36,7 @@
 </style>
 </head>
 <body>
-<header class="top"><a class="home" href="/"><span class="logo">L</span>Lantern</a><span class="where">Owner's manual</span></header>
+<header class="top"><a class="home" href="/"><img class="logo" src="/lantern-icon.png" alt="" width="28" height="28">Lantern</a><span class="where">Owner's manual</span></header>
 <main class="wrap">
   <h1>Lantern owner's manual</h1>
   <p class="lead">How to use, look after, fix, change and rebuild this box. Written for this exact box (Raspberry Pi 5, set up November 2026). Keep a printed copy next to it.</p>
@@ -80,7 +83,8 @@
     <tr><th>Section</th><th>What it does</th><th>Tips</th></tr>
     <tr><td><b>Ask</b></td><td>Searches the library and writes a short answer with numbered sources.</td><td>Text: ~40 s. Photo: ~60 s. Always check the sources. The AI can be wrong, especially about plants, mushrooms and injuries in photos.</td></tr>
     <tr><td><b>Library</b></td><td>62 collections: Wikipedia, medical (MDWiki, MedlinePlus), FEMA Ready.gov, US Army manuals, iFixit, Q&amp;A sites, textbooks, technical wikis.</td><td>Each collection has its own search box. Works like a normal website.</td></tr>
-    <tr><td><b>Routes</b></td><td>Car, walking and bike directions within <b>California</b>.</td><td>Type a town or "nearest hospital", "gas", "fire station", "water", "campground". Or tap the map. Roads may be damaged after a disaster.</td></tr>
+    <tr><td><b>Translate</b></td><td>Translates text, a photo of text, or a short voice clip between <b>20 languages</b>, with auto-detect.</td><td>Text ~10 s, voice ~15 s, photo ~1 min. Details in <a href="#translate">Translate</a> below.</td></tr>
+    <tr><td><b>Routes</b></td><td>Car, walking and bike directions within <b>California</b>, from a street address or a place.</td><td>Type a street address (200 Lincoln Ave, Salinas), a town or "nearest hospital", "gas", "fire station", "water", "campground". Or tap the map. Roads may be damaged after a disaster.</td></tr>
     <tr><td><b>US map</b></td><td>Offline map of the whole United States.</td><td>View only (no directions outside California).</td></tr>
     <tr><td><b>California guides</b></td><td>Official PDFs: earthquake (Central Coast), wildfire, tsunami, poison oak, vegetable gardening, backyard chickens.</td><td>Also used by Ask.</td></tr>
     <tr><td><b>Technical guides</b> (<code>/technical/</code>)</td><td>Long-distance Wi-Fi book; Hodgdon, Alliant and Vihtavuori reloading manuals; this manual.</td><td>The AI never quotes powder charges. It points to the manual page.</td></tr>
@@ -91,6 +95,24 @@
     <li>Use <b>📷 Take photo</b>, or <b>🖼️ Choose photo</b> for a photo already on the phone.</li>
     <li><b>iPhone photos stored only in iCloud can't be used</b> (they need internet to download). Take a new photo, or pick a recent one. To make older photos work offline: iPhone Settings → Photos → <i>Download and Keep Originals</i>.</li>
     <li>Photo identification is a first guess, not a diagnosis. Never eat a wild plant or mushroom, or treat an injury, based on it.</li>
+  </ul>
+
+
+  <h3 id="translate">Translate</h3>
+  <ul>
+    <li>Pick the languages (<b>20</b>: English, Spanish (Mexico), Chinese simplified and traditional, Tagalog, Vietnamese, Korean, Japanese, Arabic, Hindi, Punjabi, Russian, Ukrainian, Portuguese, French, German, Italian, Farsi, Armenian, Thai), or leave the first one on <b>Auto-detect</b>. The <b>⇄</b> button swaps them.</li>
+    <li><b>Text:</b> type or paste up to 1,500 characters. About 10 seconds.</li>
+    <li><b>Photo:</b> take or choose a photo of a sign, label or page. The box reads the text in it and translates it. About 1 minute.</li>
+    <li><b>Voice:</b> add a voice clip of up to about <b>30 seconds</b> (under 5 MB) with <b>🎤 Voice memo</b>. About 15 seconds. On an iPhone, save the memo to Files first, then pick it. <b>🎙 Hold to talk</b> records live, but phones only allow the microphone on a secure (https) page, so it works when you open the box over Tailscale and not on the Wi-Fi hotspot address.</li>
+    <li>The box shows the translation as text. It does not speak it aloud. Machine translation can be wrong, so for medical or legal words, confirm with a person when you can.</li>
+  </ul>
+
+  <h3 id="routes-help">Routes: street addresses and places</h3>
+  <ul>
+    <li>In <b>From</b> or <b>To</b>, type a street address such as <b>200 Lincoln Ave, Salinas</b>. A city or ZIP is optional but helps. "Ave" and "Avenue", "5th" and "Fifth" both work.</li>
+    <li>You can also type a town or a kind of place ("hospital Salinas", "gas", "fire station", "water", "campground"), or tap the map.</li>
+    <li>If the exact house number isn't in the stored address data, the box places the point along the street and marks it <b>approx.</b> Apartment and unit numbers are ignored.</li>
+    <li>Address data is complete for some counties and thin for others, so check that the pin is where you expect before you drive.</li>
   </ul>
 
   <!-- ===================================================================== -->

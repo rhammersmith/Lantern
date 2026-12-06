@@ -140,11 +140,13 @@ $('f').onsubmit = async e => {
   $('state').innerHTML = '<span class="spinner"></span>Sending…';
   let workStarted = 0, workTick = null;
   const stopTick = () => { if (workTick) { clearInterval(workTick); workTick = null; } };
+  let workLabel = 'Working…';
   const showWork = (label) => {
+    if (label) workLabel = label;
     if (!workStarted) workStarted = Date.now();
     const secs = Math.round((Date.now() - workStarted) / 1000);
-    $('state').innerHTML = `<span class="spinner"></span>${label || 'Working…'} ${secs} s`;
-    if (!workTick) workTick = setInterval(() => showWork(label), 1000);
+    $('state').innerHTML = `<span class="spinner"></span>${workLabel} ${secs} s`;
+    if (!workTick) workTick = setInterval(() => showWork(), 1000);
   };
   // "Where can I get insulin?" -> the Supplies page answers that at once, from the map of local stores.
   const sup = /\b(where|nearest|closest|nearby|near me|local(ly)?|who sells|which store)\b/i.test(q) && /\b(get|buy|find|sells?|store|shop|pharmacy|refill|nearest|closest)\b/i.test(q);
@@ -169,14 +171,15 @@ $('f').onsubmit = async e => {
         if (!chunk.startsWith('data: ')) continue;
         const ev = JSON.parse(chunk.slice(6));
         if (ev.type === 'queue') { stopTick(); $('state').innerHTML = `<span class="spinner"></span>You're #${ev.position} in line`; }
-        else if (ev.type === 'status') showWork('Working…');
+        else if (ev.type === 'status') showWork(ev.thinking ? 'Thinking carefully… this can take a few minutes' : 'Working…');
+        else if (ev.type === 'thinking') showWork('Thinking carefully… this can take a few minutes');
         else if (ev.type === 'sources') {
           $('sources').classList.remove('hidden');
           $('srclist').innerHTML = ev.sources.map(s => `<li id="src-${s.n}"><a href="${s.link}" target="_blank">${srcLabel(s)}</a><div class="book">${esc(s.book)}</div></li>`).join('') || '<li class="muted">No matching pages found.</li>';
           $('morelist').innerHTML = ev.more.map(s => `<li><a href="${s.link}" target="_blank">${srcLabel(s)}</a> <span class="muted">· ${esc(s.book)}</span></li>`).join('');
           $('moredet').classList.toggle('hidden', !ev.more.length);
         }
-        else if (ev.type === 'token') { text += ev.text; $('answer').innerHTML = render(text); }
+        else if (ev.type === 'token') { if (!text) showWork('Writing the answer…'); text += ev.text; $('answer').innerHTML = render(text); }
         else if (ev.type === 'done') { stopTick(); $('state').textContent = `Answered in ${ev.seconds} s`; }
         else if (ev.type === 'error') { stopTick(); $('state').textContent = ev.text; }
       }

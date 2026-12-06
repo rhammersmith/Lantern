@@ -53,6 +53,36 @@ Only for food, foraging, medicine or health questions: remind them to check the 
 plant or mushroom is safe to eat based on a photo. Do not give a confidence percentage.
 When the question asks about a larger container than an excerpt's stated amount, give the source's own amount first, then you may scale it by plain multiplication only (for example 55 gallons is 11 times 5 gallons), show the arithmetic step by step, and say it is scaled from the source. Never invent an amount or ratio that no excerpt supports."""
 
+# ---------------------------------------------------------------- medical thinking (2026-12-06)
+# Config is re-read on every Ask, so switching needs no restart:  /srv/prepper/ask/ask_config.json
+#   {"medical_thinking": true, "thinking_budget_tokens": 450, "answer_tokens": 700, "thinking_excerpt_chars": 4800}
+# Per-request thinking works with the server's global "--reasoning off" (chat_template_kwargs.enable_thinking).
+CFG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ask_config.json")
+CFG_DEFAULT = {"medical_thinking": False, "thinking_budget_tokens": 450, "answer_tokens": 700, "thinking_excerpt_chars": 4800}
+def ask_config():
+    cfg = dict(CFG_DEFAULT)
+    try:
+        cfg.update(json.load(open(CFG_PATH)))
+    except Exception:
+        pass
+    env = os.environ.get("LANTERN_MEDICAL_THINKING")
+    if env is not None:
+        cfg["medical_thinking"] = env.lower() in ("1", "true", "yes", "on")
+    return cfg
+
+def _trim_for_thinking(sources, cap):
+    """Keep the 4096-token context from overflowing while thinking: quick-reference cards stay whole,
+    other excerpts share what is left of `cap` characters."""
+    lead = sum(len(s["excerpt"]) for s in sources if s.get("book") == "Quick reference")
+    rest = [s for s in sources if s.get("book") != "Quick reference"]
+    share = max(350, (cap - lead) // max(1, len(rest)))
+    out = []
+    for s in sources:
+        if s.get("book") != "Quick reference" and len(s["excerpt"]) > share:
+            s = {**s, "excerpt": s["excerpt"][:share].rsplit(" ", 1)[0] + " …"}
+        out.append(s)
+    return out
+
 # ---------------------------------------------------------------- AI queue (one job at a time)
 # Ask and Translate (text, photo, or voice) share this single lock/slot.
 _lock = asyncio.Lock()
@@ -570,17 +600,36 @@ async def ask(question: str = Form(""), photo: UploadFile | None = File(None)):
                     yield sse({"type": "sources", "sources": [{k: v for k, v in s.items() if k != "excerpt"} for s in sources],
                                "more": more})
                     yield sse({"type": "status", "text": "Writing an answer…"})
+                    cfg = ask_config()
+                    think = bool(cfg["medical_thinking"] and not img and (retrieve.is_medical(question) or BLEED_Q.search(question) or BURN_Q.search(question)))
+                    if think:
+                        sources = _trim_for_thinking(sources, int(cfg["thinking_excerpt_chars"]))
+                        yield sse({"type": "status", "text": "Thinking carefully…", "thinking": True})
                     ctx = "\n\n".join(f"[{s['n']}] {s['title']}" + (" (QUICK REFERENCE)" if s.get("book") == "Quick reference" else "") + (f" (p. {s['page']})" if s.get("page") else "") + f":\n{s['excerpt']}"
                                       for s in sources) or "(no relevant excerpts found)"
                     content = f"{photo_note}Library excerpts:\n\n{ctx}\n\nQuestion: {question}\n\n{_answer_lang_note(question)}"
                     body = {"messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": content}],
                             "max_tokens": 800, "temperature": 0.2, "stream": True}
-                    async with client.stream("POST", f"{LLM}/v1/chat/completions", json=body, timeout=900) as r:
-                        async for line in r.aiter_lines():
-                            if not line.startswith("data: ") or line.strip() == "data: [DONE]": continue
-                            try: delta = json.loads(line[6:])["choices"][0]["delta"].get("content")
-                            except Exception: delta = None
-                            if delta: yield sse({"type": "token", "text": delta})
+                    if think:
+                        body.update({"max_tokens": int(cfg["thinking_budget_tokens"]) + int(cfg["answer_tokens"]) + 60,
+                                     "chat_template_kwargs": {"enable_thinking": True},
+                                     "thinking_budget_tokens": int(cfg["thinking_budget_tokens"])})
+                    got_text, n_think = False, 0
+                    for attempt in (0, 1):
+                        async with client.stream("POST", f"{LLM}/v1/chat/completions", json=body, timeout=900) as r:
+                            async for line in r.aiter_lines():
+                                if not line.startswith("data: ") or line.strip() == "data: [DONE]": continue
+                                try: d = json.loads(line[6:])["choices"][0]["delta"]
+                                except Exception: continue
+                                if d.get("reasoning_content"):      # thinking is never shown to the user
+                                    n_think += 1
+                                    if n_think % 25 == 1: yield sse({"type": "thinking", "thinking": True})
+                                if d.get("content"):
+                                    got_text = True; yield sse({"type": "token", "text": d["content"]})
+                        if got_text or not think: break
+                        # thinking used the whole budget without an answer: ask again with thinking off
+                        body = {"messages": body["messages"], "max_tokens": 800, "temperature": 0.2, "stream": True}
+                        yield sse({"type": "status", "text": "Writing an answer…"})
             secs = round(time.time() - t0)
             _queue_finish(kind, secs)
             yield sse({"type": "done", "seconds": secs})

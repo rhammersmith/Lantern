@@ -207,6 +207,32 @@ def pdf_expr(expr, n=3, prefer=("books", "zimgit", "irp.fas.org", "armypubs")):
                     "snippet": " ".join(s.split())})
     return out
 
+def _kiwix_items(data):
+    """2026-12-06 think: kiwix sometimes returns malformed XML (a truncated <description> ends inside a
+    <b> tag). Parse normally; on failure strip the markup inside <description> and retry; if that still fails,
+    pull the <item> blocks out one at a time; give up quietly (no results) rather than raise."""
+    try:
+        return list(ET.fromstring(data).iter("item"))
+    except ET.ParseError:
+        pass
+    text = data.decode("utf-8", "replace")
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", text)
+    def clean(m):
+        inner = re.sub(r"<[^>]*>?", "", m.group(1))
+        return "<description>" + inner.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") + "</description>"
+    fixed = re.sub(r"<description>(.*?)</description>", clean, text, flags=re.S)
+    try:
+        return list(ET.fromstring(fixed.encode("utf-8")).iter("item"))
+    except ET.ParseError:
+        pass
+    items = []
+    for block in re.findall(r"<item>.*?</item>", fixed, flags=re.S):
+        try:
+            items.append(ET.fromstring(block.encode("utf-8")))
+        except ET.ParseError:
+            continue
+    return items
+
 def kiwix_search(kw, n=20, only=None):
     out = []
     def one(ids):
@@ -217,7 +243,7 @@ def kiwix_search(kw, n=20, only=None):
         except Exception:
             return []
         res = []
-        for it in ET.fromstring(data).iter("item"):
+        for it in _kiwix_items(data):
             book = it.findtext("book/title") or ""
             rec = {"src": "kiwix", "book": book, "name": TITLE2NAME.get(book, book),
                    "title": it.findtext("title") or "", "link": it.findtext("link") or "",
@@ -267,6 +293,25 @@ GOAT_Q = re.compile(r"\b(goats?|dairy goat|milking (a |the )?goat|shelter, feed,
 SOLAR_Q = re.compile(r"\b(solar (oven|cooker|cooking)|cookit|box cooker|panel cooker)\b", re.I)
 SECURITY_Q = re.compile(r"\b(secure a house|home security|against theft|without (an? )?(electric )?alarms?|burglar|break-?ins?|crime prevention|neighborhood watch|night watch)\b", re.I)
 MORALE_Q = re.compile(r"\b(morale|entertainment|no internet|streaming|board games?|card games?|pass the time|storybooks?|children.?s (books|stories)|family (games|stories|reading)|no (tv|television))\b", re.I)
+
+MEDICAL_Q = re.compile(r"\b(bleed\w*|hemorrhag\w*|tourniquet|wounds?|lacerations?|deep cut|cut (my|his|her|their|your) \w+|stab(bed)?|gunshot|"
+    r"burn(s|ed|t)?|scald\w*|blisters?|hypotherm\w*|frostbite|heat ?stroke|heat exhaustion|dehydrat\w*|rehydration|diarrh\w*|vomit\w*|"
+    r"fevers?|infect\w*|sepsis|allerg\w*|anaphyla\w*|epipen|epinephrine|stings?|stung|bites?|bitten|snake\w*|poison\w*|overdos\w*|"
+    r"cpr|resuscitat\w*|heart attack|strokes?|seizures?|unconscious|choking|chok(e|ed)|fractur\w*|broken (bone|arm|leg|rib|wrist|ankle)|"
+    r"sprain\w*|splint\w*|concussion|head injury|in shock|electric shock|chest pain|asthma|diabet\w*|insulin|pregnan\w*|childbirth|in labor|"
+    r"first aid|symptoms?|medications?|antibiotics?|painkillers?|tetanus|rabies|cardiac|pulse|not breathing|drown\w*|"
+    r"signs of|what should i do if (someone|he|she|my))\b", re.I)
+_NOT_MEDICAL = re.compile(r"\b(burn (ban|permit|pile|barrel)s?|burners?|calories?|cd|dvd|firewood|burn(ing)? (wood|trash|brush)|"
+                          r"jump ?start|battery|boil water|wi-?fi)\b", re.I)
+
+def is_medical(q):
+    """2026-12-06 think: health questions that get Gemma's thinking mode (see ask/app.py medical_thinking)."""
+    m = MEDICAL_Q.search(q or "")
+    if not m:
+        return False
+    if m.group(0).lower() == "signs of":          # 'signs of' alone is too loose
+        return bool(re.search(r"\b(attack|stroke|infection|shock|dehydration|hypothermia|overdose|poison\w*|allerg\w*|labor)\b", q, re.I))
+    return not _NOT_MEDICAL.search(q)
 
 def is_repair(q):
     return bool(REPAIR_Q.search(q) and not BOX_Q.search(q))

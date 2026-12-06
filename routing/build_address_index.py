@@ -6,9 +6,10 @@ Sources (both free to redistribute / use offline):
   * OpenStreetMap address tags from the Geofabrik California extract (ODbL, (c) OpenStreetMap contributors)
 Usage: build_address_index.py CALIFORNIA.osm.pbf OUT.db NAME=FILE.tsv [NAME=FILE.tsv ...]
   Each NAME=FILE is a government address TSV (nad_extract.py / county_fetch.py layout); earlier ones win duplicates.
-  Source codes in the DB: 1,2,... = the TSVs in order given (1 = NAD, 2 = county GIS), 9 = OpenStreetMap.
+  Source codes in the DB: 1,2,... = the government TSVs in the order given (earlier ones win duplicates);
+  100 = OpenStreetMap.
 Streaming design: normalise to a TSV, external `sort`, then one merge pass (NAD first, OSM only when no point for the
-same number+street lies within 300 m), appended to SQLite in key order. Peak RAM stays well under 1 GB.
+same number+street lies within 300 m; government sources sort before OSM), appended to SQLite in key order. Peak RAM stays well under 1 GB.
 """
 import csv, json, math, os, re, sqlite3, subprocess, sys, tempfile, time
 sys.path.insert(0, "/srv/prepper/ask")
@@ -70,7 +71,7 @@ with open(raw, "w") as w:
             z = re.match(r"^(\d{5})", p.get("addr:postcode", "") or ""); z = z.group(1) if z else ""
             try: lat, lon = centre(f["geometry"])
             except Exception: continue
-            if emit(w, st, nn, 9, norm_city(p.get("addr:city")), z, lat, lon): n_osm += 1
+            if emit(w, st, nn, 100, norm_city(p.get("addr:city")), z, lat, lon): n_osm += 1
 log(f"OSM rows normalised: {n_osm}")
 
 srt = f"{WORK}/addr_sorted.tsv"
@@ -102,7 +103,7 @@ batch, streets, last_street, grp_key, grp = [], [], None, None, []
 def flush_group():
     global dropped_osm_dup, dropped_nad_dup
     seen_zc, pts = set(), []
-    for street, numi, num, src, city, zipc, la, lo in grp:         # NAD (src 1) sorts before OSM (src 2)
+    for street, numi, num, src, city, zipc, la, lo in grp:         # lower src codes (government, in argv order) sort before OSM (src 100)
         if src == 1:
             if (zipc, city) in seen_zc: dropped_nad_dup += 1; continue   # unit/duplicate points for one address
             seen_zc.add((zipc, city))
@@ -128,10 +129,11 @@ with open(srt) as f:
     if grp: flush_group()
 db.executemany("INSERT OR IGNORE INTO addr VALUES (?,?,?,?,?,?,?,?)", batch)
 db.executemany("INSERT OR IGNORE INTO streets VALUES (?)", streets)
+src_names = "; ".join(f"{i}={name}" for i, (name, _) in enumerate(GOV, 1))
 meta = {"built": time.strftime("%Y-%m-%d %H:%M"), "city_filled_from_zip": filled, "gov_rows_in": json.dumps(n_gov), "osm_rows_in": n_osm,
         "kept_by_source_code": json.dumps(kept), "skipped_as_duplicate_of_a_point_within_300m": dropped_osm_dup,
         "collapsed_unit_duplicates_src1": dropped_nad_dup,
-        "sources": "USDOT National Address Database r24 (CC0); Example County GIS open data addresses (public, as-is disclaimer); OpenStreetMap contributors (ODbL)"}
+        "sources": src_names + "; 100=OpenStreetMap contributors (ODbL)"}
 db.executemany("INSERT INTO meta VALUES (?,?)", list(meta.items()))
 db.commit(); db.execute("VACUUM"); db.close()
 os.replace(tmp, OUT)

@@ -1,0 +1,28 @@
+[Unit]
+Description=Lantern read-only MCP server (library, places, routes, supplies, status)
+After=network.target prepper-kiwix.service prepper-web.service
+Wants=prepper-kiwix.service prepper-web.service
+
+[Service]
+User=BOX_USER
+WorkingDirectory=/srv/prepper/mcp
+EnvironmentFile=-/srv/prepper/mcp/mcp.env
+ExecStart=/srv/prepper/mcp/venv/bin/python /srv/prepper/mcp/server.py
+Restart=on-failure
+RestartSec=5
+# Read-only service: it may only talk to local backends and may not write anywhere.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=127.0.0.0/8 ::1
+MemoryMax=300M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

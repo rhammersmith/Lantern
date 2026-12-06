@@ -249,6 +249,13 @@ this software.
 - The same 20-language list and shared AI queue apply as for text and
   photo translation.
 
+## Read-only MCP server
+
+`mcp/` holds a small read-only [MCP](https://modelcontextprotocol.io) server (streamable HTTP at `/mcp`) that lets
+a laptop or coding assistant search and read the library, look up addresses and routes, check supplies, and read
+box health. It is reachable only from the hotspot and the tailnet, and never exposes Ask, Translate or admin. See
+[mcp/README.md](mcp/README.md).
+
 ## Repository layout
 
 ```
@@ -261,7 +268,8 @@ routing/             GraphHopper example config, place and street-address search
 scripts/             Host scripts (Wi-Fi watchdog, status, ZIM helpers, tile build)
 systemd/             prepper-* unit files
 firewall/            nftables ruleset for the hotspot
-nginx/               Site, optional hotspot HTTPS, and proxy snippets
+nginx/               Site, optional hotspot HTTPS, proxy snippets, and the /mcp location
+mcp/                 Read-only MCP server (library, places, routes, supplies, status)
 etc/                 dnsmasq captive-portal, optional HTTPS DNS pin, and PAM snippets
 library.xml          Kiwix catalog (paths only; ZIM files not included)
 content-lists/       Kiwix download URL lists

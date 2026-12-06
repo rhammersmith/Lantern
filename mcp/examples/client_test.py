@@ -14,6 +14,7 @@ async def main():
                      ("places_search", {"query": "200 N Spring St Los Angeles"}),
                      ("route", {"origin": "200 N Spring St Los Angeles", "destination": "Union Station Los Angeles", "max_steps": 5}),
                      ("supplies_lookup", {"query": "insulin", "limit": 3}),
+                     ("prep_gaps", {"scenario": "outage_short", "limit": 3}),
                      ("status", {})]
             first = None
             for n, a in calls:

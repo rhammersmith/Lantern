@@ -148,11 +148,11 @@ $('f').onsubmit = async e => {
     $('state').innerHTML = `<span class="spinner"></span>${workLabel} ${secs} s`;
     if (!workTick) workTick = setInterval(() => showWork(), 1000);
   };
-  // "Where can I get insulin?" -> the Supplies page answers that at once, from the map of local stores.
+  // "Where can I get insulin?" -> the Places page answers that at once, from the map of local stores.
   const sup = /\b(where|nearest|closest|nearby|near me|local(ly)?|who sells|which store)\b/i.test(q) && /\b(get|buy|find|sells?|store|shop|pharmacy|refill|nearest|closest)\b/i.test(q);
   if (sup) {
     const item = q.replace(/[?.!¿¡]/g, ' ').replace(/\b(where|can|could|do|does|would|should|i|we|you|to|get|buy|find|some|any|the|a|an|nearest|closest|nearby|near|me|my|here|local(ly)?|who|sells?|which|store|shop|is|are|there|place|places|around|in|at|from|examplecounty|salinas|seaside|marina|carmel|pacific grove)\b/gi, ' ').replace(/\s+/g, ' ').trim();
-    $('supnote').innerHTML = `🧰 <b>Nearby places:</b> the <a href="/supplies/?q=${encodeURIComponent(item || q)}">Supplies page</a> lists stores near you that usually carry ${esc(item || 'this')}, with directions. It opens right away.`;
+    $('supnote').innerHTML = `🧰 <b>Nearby places:</b> the <a href="/supplies/?q=${encodeURIComponent(item || q)}">Places page</a> lists stores near you that usually carry ${esc(item || 'this')}, with directions. It opens right away.`;
   }
   $('supnote').classList.toggle('hidden', !sup);
   const fd = new FormData(); fd.append('question', q); if (file) fd.append('photo', file, file.name || 'photo.jpg');

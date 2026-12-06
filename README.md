@@ -51,9 +51,12 @@ ZIM files, PDFs, search databases, or model weights.
   An nftables ruleset limits the Wi-Fi interface to the web server,
   DNS, and DHCP. The same site is reachable on the LAN and over Tailscale;
   the admin bot is also published on the tailnet.
-- **Maps, routes, and supplies** — An offline California map (MapLibre +
+- **Maps, routes, and places** — An offline California map (MapLibre +
   PMTiles), GraphHopper routing, and a local store directory built from
-  OpenStreetMap.
+  OpenStreetMap (the **Places** page, still served at `/supplies/`).
+- **Preparedness Coach** — An offline household checklist at `/prep/`: who
+  lives here, what you already have, and a prioritized list of what to get
+  for six emergency scenarios. See [Preparedness Coach](#preparedness-coach).
 - **Guides and books** — Short offline how-to cards (English and Spanish)
   and locally indexed, openly licensed PDFs such as the Hesperian health
   manuals and FAO *The Rabbit*.
@@ -249,11 +252,73 @@ this software.
 - The same 20-language list and shared AI queue apply as for text and
   photo translation.
 
+## Preparedness Coach
+
+`/prep/` is an offline household checklist. It needs no internet and no AI: the lists are fixed JSON files and the
+math is plain Python.
+
+1. **Household** — adults, kids, infants, pets, and whether anyone takes prescriptions, relies on a powered medical
+   device, or uses a mobility aid (those switch on the matching items).
+2. **Scenario** — one or more of: power outage 1-3 days, power outage 1-2 weeks, water outage, earthquake, wildfire
+   evacuation (go bags), general disaster. When several are picked, each item uses the most days and the highest
+   priority. An optional "days" field overrides them.
+3. **Survey** — one category at a time, each item answered *Have enough*, *Some* (quantity, expiry date, location)
+   or *None*. Answers save as you tap.
+4. **Gaps** — a list sorted by priority (critical, important, nice) and then by how much is missing, with expired
+   and soon-expiring items flagged. It prints cleanly and downloads as CSV.
+
+The **Inventory** tab edits, adds and deletes items (including your own), and colors expired items red and items
+expiring within 90 days amber. The **Guidance** tab shows the advice for each category: water and food, medical,
+sanitation, tools, power and communications, documents and irreplaceables, kids and infants, pets, and go bags.
+
+**Gap math.** `needed = amount × (people | pets | infants | 1) × days` (days only for "per day" rules);
+`have` = the sum of non-expired quantities, and any non-expired line marked *Have enough* covers the item;
+`gap = max(0, needed − have)`. For example, 4 people for 3 days need 12 gallons of water.
+
+**Sources.** `prep/catalog.json` (83 items) and `prep/scenarios.json` (6 scenarios) paraphrase public-domain US
+government guidance: Ready.gov (FEMA), CDC and NOAA/NWS. Every item links its source. Quantities come from the
+source where it gives one (CDC: at least 1 gallon of water per person per day for 3 days, 2 weeks if possible);
+where it doesn't, the note says the count is a Lantern default. Medicine items say what to keep, never doses.
+
+**Files and service.**
+
+```
+prep/catalog.json, scenarios.json   master lists (installed to /srv/prepper/prep/)
+prep/gaps.py, app.py                storage and gap math; FastAPI app on 127.0.0.1:8094
+prep/prepper-prep.service           systemd unit (replace BOX_USER); sandboxed, localhost only
+prep/nginx-prep-location.conf       add to the nginx locations: /api/prep/ -> :8094, /prep and /places redirects
+web/prep/index.html                 the page (no external scripts or fonts)
+/srv/prepper-data/prep/prep.db      household and inventory (SQLite, created on first use)
+/srv/prepper-data/backups/prep/     one copy of prep.db per day, last 30 kept
+```
+
+**API.** Reads: `GET /api/prep/catalog`, `/household`, `/inventory`, `/gaps?scenario=a,b[&days=N][&format=csv]`,
+`/export`. Writes take JSON only and refuse cross-site requests: `PUT /household`, `POST /survey`,
+`POST|PUT|DELETE /inventory[/id]`, `POST /import` and `POST /clear` (both need `"confirm": true`). Anyone who can
+open the site (hotspot, LAN, tailnet) can edit the inventory, as with the rest of the site. The MCP server's
+`prep_gaps` tool reads the gap list but can't change anything.
+
+**Backup and restore format.** *Export JSON* downloads, and *Import JSON* accepts:
+
+```json
+{"format": "lantern-preparedness-coach", "version": 1, "exported_at": "2026-12-06T12:00:00",
+ "household": {"adults": 2, "kids": 2, "infants": 0, "pets": 1, "prescriptions": true, "power_device": false,
+               "mobility": false, "notes": "", "scenarios": ["outage_short"]},
+ "inventory": [{"item_id": "water", "custom_name": null, "category": "water_food", "qty": 5, "unit": "gallons",
+                "expires": "2027-06-01", "location": "garage", "status": "some", "notes": "",
+                "confirmed_at": "2026-12-06T12:00:00"},
+               {"item_id": null, "custom_name": "Propane canisters", "category": "custom", "qty": 4, "unit": "cans",
+                "expires": null, "location": "shed", "status": "some", "notes": "", "confirmed_at": null}]}
+```
+
+`item_id` must be an id from `catalog.json`, or null with a `custom_name`. `status` is `enough`, `some` or `none`;
+`expires` is `YYYY-MM-DD` or null. Import adds to the inventory, or replaces it when *Replace* is ticked.
+
 ## Read-only MCP server
 
 `mcp/` holds a small read-only [MCP](https://modelcontextprotocol.io) server (streamable HTTP at `/mcp`) that lets
-a laptop or coding assistant search and read the library, look up addresses and routes, check supplies, and read
-box health. It is reachable only from the hotspot and the tailnet, and never exposes Ask, Translate or admin. See
+a laptop or coding assistant search and read the library, look up addresses and routes, check places, read the
+Preparedness Coach gap list, and read box health. It is reachable only from the hotspot and the tailnet, and never exposes Ask, Translate or admin. See
 [mcp/README.md](mcp/README.md).
 
 ## Repository layout
@@ -263,13 +328,14 @@ ask/                 Ask backend (app.py, retrieve.py)
 web/                 Front end, guides, vendor JS, books catalog
 agent/               Admin bot, helpers, recipes, llmgate
 index/               PDF index builders
-supplies/            OpenStreetMap supplies-directory builders
+supplies/            OpenStreetMap places-directory builders (Places page)
+prep/                Preparedness Coach lists, gap math, API service and nginx location
 routing/             GraphHopper example config, place and street-address search scripts (docs/ADDRESSES.md)
 scripts/             Host scripts (Wi-Fi watchdog, status, ZIM helpers, tile build)
 systemd/             prepper-* unit files
 firewall/            nftables ruleset for the hotspot
 nginx/               Site, optional hotspot HTTPS, proxy snippets, and the /mcp location
-mcp/                 Read-only MCP server (library, places, routes, supplies, status)
+mcp/                 Read-only MCP server (library, places, routes, supplies, prep gaps, status)
 etc/                 dnsmasq captive-portal, optional HTTPS DNS pin, and PAM snippets
 library.xml          Kiwix catalog (paths only; ZIM files not included)
 content-lists/       Kiwix download URL lists

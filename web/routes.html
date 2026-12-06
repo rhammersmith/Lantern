@@ -140,7 +140,7 @@ async function getRoute() {
   } catch (e) { $('summary').textContent = e.message; }
   $('go').disabled = false;
 }
-// Links from other pages (e.g. Supplies): /routes.html?from=lat,lon&fromname=..&to=lat,lon&toname=..
+// Links from other pages (e.g. Places): /routes.html?from=lat,lon&fromname=..&to=lat,lon&toname=..
 (() => {
   const q = new URLSearchParams(location.search);
   for (const which of ['from', 'to']) {

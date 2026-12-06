@@ -1,0 +1,24 @@
+[Unit]
+Description=Lantern Preparedness Coach API (household inventory and gap lists)
+After=network.target
+
+[Service]
+User=BOX_USER
+WorkingDirectory=/srv/prepper/prep
+Environment=PREP_DB=/srv/prepper-data/prep/prep.db
+Environment=PREP_BACKUP_DIR=/srv/prepper-data/backups/prep
+ExecStart=/srv/prepper/venv/bin/uvicorn app:app --host 127.0.0.1 --port 8094 --workers 1 --timeout-keep-alive 30 --no-server-header
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/prepper-data/prep /srv/prepper-data/backups/prep
+PrivateTmp=true
+PrivateDevices=true
+IPAddressDeny=any
+IPAddressAllow=127.0.0.0/8 ::1
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preparedness Coach · Lantern</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32 16x16">
+<link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 4px; }
+  .tabs button[aria-selected=true] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .steps { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; font-size: 14px; }
+  .steps span { background: var(--chip); border-radius: 999px; padding: 4px 10px; }
+  .steps span.on { background: var(--accent); color: var(--accent-ink); }
+  .form-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 520px) { .form-grid { grid-template-columns: repeat(2, 1fr); } }
+  .form-grid label, .fld label { font-size: 14px; color: var(--muted); display: block; margin-bottom: 4px; }
+  input[type=number], input[type=date] { width: 100%; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 46px; }
+  .checks label { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+  .checks input { width: 22px; height: 22px; }
+  .sc { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; background: var(--card); cursor: pointer; }
+  .sc input { width: 22px; height: 22px; margin-top: 3px; flex: none; }
+  .sc .d { color: var(--muted); font-size: 14.5px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .chips button { min-height: 38px; padding: 6px 11px; font-weight: 500; font-size: 14.5px; background: var(--chip); }
+  .chips button[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .guide { background: var(--chip); border-radius: 12px; padding: 10px 12px; font-size: 15px; margin: 8px 0 4px; }
+  .item { padding: 12px 0; border-top: 1px solid var(--line); }
+  .item:first-child { border-top: 0; }
+  .item .n { font-weight: 700; }
+  .item .need { color: var(--muted); font-size: 14.5px; }
+  .item details { font-size: 14.5px; color: var(--muted); margin-top: 4px; }
+  .item .seg { margin-top: 8px; }
+  .item .seg button { min-height: 40px; padding: 7px 12px; font-weight: 500; }
+  .some { display: grid; grid-template-columns: 1fr 1.3fr 1.5fr; gap: 8px; margin-top: 8px; }
+  @media (max-width: 520px) { .some { grid-template-columns: 1fr 1fr; } .some .loc { grid-column: 1 / -1; } }
+  .some label { font-size: 13px; color: var(--muted); }
+  .some input { min-height: 42px; padding: 8px 10px; }
+  .prio { display: inline-block; border-radius: 6px; padding: 1px 7px; font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+  .prio.critical { background: var(--bad); color: #fff; } .prio.important { background: var(--warn-bg); color: var(--warn-ink); } .prio.nice { background: var(--chip); color: var(--muted); }
+  .flag { display: inline-block; border-radius: 6px; padding: 1px 7px; font-size: 12.5px; font-weight: 700; }
+  .flag.expired { background: var(--bad); color: #fff; } .flag.expiring { background: #e0a100; color: #1d1600; }
+  tr.expired td { background: rgba(179,65,46,.12); } tr.expiring td { background: rgba(224,161,0,.14); }
+  table.gl { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
+  table.gl th, table.gl td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+  table.gl th { font-size: 13px; color: var(--muted); font-weight: 600; }
+  table.gl td.num { text-align: right; white-space: nowrap; }
+  .sum { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
+  .err { color: var(--bad); }
+  .saved { color: var(--ok); font-size: 13px; margin-left: 6px; }
+  .print-only { display: none; }
+  @media print {
+    header.top, .tabs, .steps, .noprint, footer, .banner { display: none !important; }
+    .print-only { display: block; }
+    body { background: #fff; color: #000; font-size: 12px; }
+    .wrap { max-width: none; padding: 0; }
+    .card { border: 0; box-shadow: none; padding: 0; margin: 0; }
+    table.gl th, table.gl td { padding: 4px; border-bottom: 1px solid #999; }
+    .prio, .flag { border: 1px solid #000; background: none !important; color: #000 !important; }
+    a { color: #000; text-decoration: none; }
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="/"><img class="logo" src="/lantern-icon.png" alt="" width="28" height="28">Lantern</a><span class="where">Preparedness Coach</span></header>
+<main class="wrap">
+  <h1 class="noprint">Preparedness Coach</h1>
+  <p class="lead noprint">Tell it who lives here and what you already have. It lists what to get next for the emergency you pick. Everything stays on this box.</p>
+
+  <div class="tabs noprint" role="tablist">
+    <button role="tab" id="t-coach" aria-selected="true">🧭 Coach</button>
+    <button role="tab" id="t-inv" aria-selected="false">📦 Inventory</button>
+    <button role="tab" id="t-guide" aria-selected="false">📖 Guidance</button>
+  </div>
+
+  <section id="p-coach">
+    <div class="steps noprint" id="steps"><span data-s="1">1 Household</span><span data-s="2">2 Scenario</span><span data-s="3">3 Survey</span><span data-s="4">4 Gaps</span></div>
+
+    <div class="card" id="s1">
+      <h2 style="margin-top:0">Who lives here?</h2>
+      <div class="form-grid">
+        <div><label for="h-adults">Adults</label><input type="number" id="h-adults" min="0" max="50" value="2"></div>
+        <div><label for="h-kids">Kids</label><input type="number" id="h-kids" min="0" max="50" value="0"></div>
+        <div><label for="h-infants">Infants</label><input type="number" id="h-infants" min="0" max="50" value="0"></div>
+        <div><label for="h-pets">Pets</label><input type="number" id="h-pets" min="0" max="50" value="0"></div>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="h-prescriptions"> Someone takes prescription medicine</label>
+        <label><input type="checkbox" id="h-power_device"> Someone relies on a powered medical device (oxygen, CPAP, pump…)</label>
+        <label><input type="checkbox" id="h-mobility"> Someone uses a wheelchair, walker or other mobility aid</label>
+      </div>
+      <div class="fld"><label for="h-notes">Notes (allergies, diets, languages…)</label><textarea id="h-notes" maxlength="1000" style="min-height:60px"></textarea></div>
+      <div class="row"><button class="primary" id="b1">Next: pick a scenario</button></div>
+    </div>
+
+    <div class="card hidden" id="s2">
+      <h2 style="margin-top:0">What are you preparing for?</h2>
+      <p class="small muted">Pick one or more. When you pick several, each item uses the most days and the highest priority.</p>
+      <div id="sc-list"></div>
+      <div class="row"><label class="small muted" for="days" style="flex:1">Days to plan for (leave blank to use each scenario's days)</label><input type="number" id="days" min="1" max="90" style="max-width:110px" placeholder="auto"></div>
+      <div class="row"><button id="b2back">Back</button><button class="primary" id="b2">Next: what you have</button></div>
+    </div>
+
+    <div class="card hidden" id="s3">
+      <h2 style="margin-top:0">What do you already have?</h2>
+      <p class="small muted">One category at a time. Answers save as you tap. “Some” lets you enter how much, the expiry date and where it is.</p>
+      <div class="chips" id="cats"></div>
+      <div class="guide" id="cat-guide"></div>
+      <div id="survey"></div>
+      <div class="row"><button id="b3back">Back</button><button id="b3prev">◀ Category</button><button id="b3next">Category ▶</button><button class="primary" id="b3">See my gaps</button></div>
+    </div>
+
+    <div class="card hidden" id="s4">
+      <div class="print-only"><h2>Preparedness Coach: what to get</h2></div>
+      <div id="gap-head"></div>
+      <div class="row noprint"><button id="b4back">Back to survey</button><button onclick="window.print()">🖨️ Print</button><a class="btn" id="csv" href="#">⬇️ CSV</a></div>
+      <div id="gap-body"></div>
+      <p class="small muted">Quantities follow the cited guidance (for example CDC: 1 gallon of water per person per day). Lines marked “Lantern default” are a sensible starting count, not a government number. Medicine lines say what to keep, never how much to take.</p>
+    </div>
+  </section>
+
+  <section id="p-inv" class="hidden">
+    <div class="card">
+      <h2 style="margin-top:0">Inventory</h2>
+      <p class="small muted">Everything you've confirmed. <span class="flag expired">expired</span> is past its date and doesn't count toward your needs; <span class="flag expiring">soon</span> expires within 90 days.</p>
+      <div class="row"><input type="search" id="inv-q" placeholder="Filter by name or place"></div>
+      <div id="inv-list"></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0" id="ed-title">Add an item</h2>
+      <input type="hidden" id="ed-id">
+      <div class="fld"><label for="ed-item">Catalog item</label><select id="ed-item"></select></div>
+      <div class="fld" id="ed-custom-wrap"><label for="ed-custom">…or your own item name</label><input type="text" id="ed-custom" maxlength="120"></div>
+      <div class="some">
+        <div><label for="ed-qty">Quantity</label><input type="number" id="ed-qty" min="0" step="any"></div>
+        <div><label for="ed-unit">Unit</label><input type="text" id="ed-unit" maxlength="40"></div>
+        <div><label for="ed-exp">Expires</label><input type="date" id="ed-exp"></div>
+      </div>
+      <div class="some">
+        <div><label for="ed-status">Status</label><select id="ed-status"><option value="some">Some</option><option value="enough">Have enough</option><option value="none">None</option></select></div>
+        <div class="loc" style="grid-column: span 2"><label for="ed-loc">Where it is</label><input type="text" id="ed-loc" maxlength="120" placeholder="garage shelf, go bag, car…"></div>
+      </div>
+      <div class="row"><button class="primary" id="ed-save">Save</button><button id="ed-cancel" class="hidden">Cancel</button><span id="ed-msg" class="small"></span></div>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Backup and restore</h2>
+      <p class="small muted">Download your household and inventory as a JSON file, or restore one. The format is documented in the Lantern README.</p>
+      <div class="row"><a class="btn" href="/api/prep/export" download>⬇️ Export JSON</a>
+        <label class="btn" for="imp-file">⬆️ Import JSON</label><input type="file" id="imp-file" accept="application/json,.json" class="vh"></div>
+      <div class="checks"><label><input type="checkbox" id="imp-replace"> Replace my current inventory (otherwise add to it)</label></div>
+      <p id="imp-msg" class="small"></p>
+      <div class="row"><button id="clear-all">Clear all household and inventory data</button></div>
+    </div>
+  </section>
+
+  <section id="p-guide" class="hidden"><div id="guide-list"></div></section>
+</main>
+<footer>Lantern · Preparedness Coach. Lists paraphrase public-domain guidance from Ready.gov (FEMA), CDC and NOAA/NWS; each item links its source. Check the originals when you can.</footer>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => (Math.round(n * 100) / 100).toLocaleString();
+const RULE = {per_person_per_day: 'per person per day', per_person: 'per person', per_household: 'per household', per_household_per_day: 'per day',
+  per_pet: 'per pet', per_pet_per_day: 'per pet per day', per_infant: 'per infant', per_infant_per_day: 'per infant per day'};
+let CAT = null, HH = null, INV = [], step = 1, catIdx = 0;
+
+async function api(path, opts = {}) {
+  if (opts.body && typeof opts.body !== 'string') { opts.body = JSON.stringify(opts.body); opts.headers = {'Content-Type': 'application/json'}; }
+  const r = await fetch('/api/prep/' + path, opts);
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || d.detail || ('HTTP ' + r.status));
+  return d;
+}
+const items = () => CAT.items;
+const itemById = id => CAT.items.find(i => i.id === id);
+const catName = id => (CAT.categories.find(c => c.id === id) || {name: id === 'custom' ? 'My own items' : id}).name;
+
+function tab(name) {
+  for (const t of ['coach', 'inv', 'guide']) { $('t-' + t).setAttribute('aria-selected', t === name); $('p-' + t).classList.toggle('hidden', t !== name); }
+  if (name === 'inv') loadInv();
+}
+$('t-coach').onclick = () => tab('coach'); $('t-inv').onclick = () => tab('inv'); $('t-guide').onclick = () => tab('guide');
+
+function show(n) {
+  step = n;
+  for (let i = 1; i <= 4; i++) $('s' + i).classList.toggle('hidden', i !== n);
+  document.querySelectorAll('#steps span').forEach(s => s.classList.toggle('on', +s.dataset.s === n));
+  if (n === 3) renderSurvey();
+  if (n === 4) loadGaps();
+  window.scrollTo(0, 0);
+}
+
+function hhForm() {
+  const v = id => Math.max(0, parseInt($('h-' + id).value || '0', 10) || 0);
+  return {adults: v('adults'), kids: v('kids'), infants: v('infants'), pets: v('pets'),
+    prescriptions: $('h-prescriptions').checked, power_device: $('h-power_device').checked, mobility: $('h-mobility').checked,
+    notes: $('h-notes').value, scenarios: chosen()};
+}
+function chosen() { return [...document.querySelectorAll('#sc-list input:checked')].map(i => i.value); }
+async function saveHH() { HH = await api('household', {method: 'PUT', body: hhForm()}); }
+
+$('b1').onclick = async () => {
+  const h = hhForm();
+  if (h.adults + h.kids + h.infants < 1) { alert('Add at least one person.'); return; }
+  await saveHH(); show(2);
+};
+$('b2back').onclick = () => show(1);
+$('b2').onclick = async () => { if (!chosen().length) { alert('Pick at least one scenario.'); return; } await saveHH(); catIdx = 0; await loadInvData(); show(3); };
+$('b3back').onclick = () => show(2);
+$('b3prev').onclick = () => { catIdx = Math.max(0, catIdx - 1); renderSurvey(); };
+$('b3next').onclick = () => { catIdx = Math.min(surveyCats().length - 1, catIdx + 1); renderSurvey(); window.scrollTo(0, 0); };
+$('b3').onclick = () => show(4);
+$('b4back').onclick = () => show(3);
+
+function applies(it) {
+  const h = HH || hhForm();
+  return ({infants: h.infants > 0, kids: h.kids + h.infants > 0, pets: h.pets > 0, prescriptions: h.prescriptions,
+    power_device: h.power_device, mobility: h.mobility})[it.requires] ?? true;
+}
+function needMap() {
+  const out = {}, dOver = parseInt($('days').value || '', 10) || null;
+  const P = {critical: 0, important: 1, nice: 2};
+  for (const s of CAT.scenarios.filter(s => chosen().includes(s.id))) for (const x of s.items) {
+    const d = dOver || s.days, c = out[x.item_id];
+    if (!c) out[x.item_id] = {priority: x.priority, days: d};
+    else { c.days = Math.max(c.days, d); if (P[x.priority] < P[c.priority]) c.priority = x.priority; }
+  }
+  return out;
+}
+function needed(it, days) {
+  const h = HH || hhForm(), p = h.adults + h.kids + h.infants, a = it.rule.amount;
+  return a * ({per_person_per_day: p * days, per_person: p, per_household: 1, per_household_per_day: days, per_pet: h.pets,
+    per_pet_per_day: h.pets * days, per_infant: h.infants, per_infant_per_day: h.infants * days})[it.rule.kind];
+}
+function surveyCats() {
+  const nm = needMap();
+  return CAT.categories.filter(c => items().some(i => i.category === c.id && nm[i.id] && applies(i)));
+}
+function rowFor(id) { return INV.find(r => r.item_id === id); }
+
+function renderSurvey() {
+  const cats = surveyCats(), nm = needMap();
+  if (!cats.length) { $('survey').innerHTML = '<p>No items for this choice.</p>'; return; }
+  catIdx = Math.min(catIdx, cats.length - 1);
+  const c = cats[catIdx];
+  $('cats').innerHTML = cats.map((x, i) => `<button aria-pressed="${i === catIdx}" data-i="${i}">${esc(x.name)}</button>`).join('');
+  $('cats').querySelectorAll('button').forEach(b => b.onclick = () => { catIdx = +b.dataset.i; renderSurvey(); });
+  $('cat-guide').innerHTML = `${esc(c.guidance)} <a href="${esc(c.source)}" target="_blank" rel="noopener">Source</a>`;
+  const P = {critical: 0, important: 1, nice: 2};
+  const list = items().filter(i => i.category === c.id && nm[i.id] && applies(i)).sort((a, b) => P[nm[a.id].priority] - P[nm[b.id].priority]);
+  $('survey').innerHTML = list.map(it => {
+    const r = rowFor(it.id) || {}, st = r.status || '', n = needed(it, nm[it.id].days);
+    return `<div class="item" data-id="${it.id}">
+      <div><span class="prio ${nm[it.id].priority}">${nm[it.id].priority}</span> <span class="n">${esc(it.name)}</span><span class="saved" id="sv-${it.id}"></span></div>
+      <div class="need">Need about ${fmt(n)} ${esc(it.unit)} (${fmt(it.rule.amount)} ${RULE[it.rule.kind]}${it.rule.kind.endsWith('per_day') ? ' × ' + nm[it.id].days + ' days' : ''})</div>
+      ${it.notes ? `<details><summary>Why and how</summary>${esc(it.notes)} <a href="${esc(it.source)}" target="_blank" rel="noopener">Source</a></details>` : ''}
+      <div class="seg">${['enough', 'some', 'none'].map(s => `<button data-s="${s}" aria-pressed="${st === s}">${{enough: 'Have enough', some: 'Some', none: 'None'}[s]}</button>`).join('')}</div>
+      <div class="some ${st === 'some' ? '' : 'hidden'}">
+        <div><label>How many ${esc(it.unit)}<input type="number" min="0" step="any" class="q" value="${r.qty ?? ''}"></label></div>
+        <div><label>Expires<input type="date" class="e" value="${esc(r.expires || '')}"></label></div>
+        <div class="loc"><label>Where<input type="text" class="l" maxlength="120" value="${esc(r.location || '')}" placeholder="garage, go bag…"></label></div>
+      </div></div>`;
+  }).join('');
+  $('survey').querySelectorAll('.item').forEach(el => {
+    const id = el.dataset.id;
+    el.querySelectorAll('.seg button').forEach(b => b.onclick = () => {
+      el.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      el.querySelector('.some').classList.toggle('hidden', b.dataset.s !== 'some');
+      answer(el, id, b.dataset.s);
+    });
+    el.querySelectorAll('.some input').forEach(i => i.onchange = () => answer(el, id, 'some'));
+  });
+  $('b3prev').disabled = catIdx === 0; $('b3next').disabled = catIdx >= cats.length - 1;
+}
+async function answer(el, id, status) {
+  const body = {item_id: id, status, qty: el.querySelector('.q').value || 0, expires: el.querySelector('.e').value, location: el.querySelector('.l').value};
+  const sv = $('sv-' + id);
+  try { await api('survey', {method: 'POST', body}); sv.textContent = '✓ saved'; sv.className = 'saved'; await loadInvData(); }
+  catch (e) { sv.textContent = e.message; sv.className = 'saved err'; }
+}
+
+function gapQuery() {
+  const d = parseInt($('days').value || '', 10);
+  return 'scenario=' + encodeURIComponent(chosen().join(',')) + (d ? '&days=' + d : '');
+}
+async function loadGaps() {
+  $('gap-body').innerHTML = '<p><span class="spinner"></span>Working it out…</p>';
+  $('csv').href = '/api/prep/gaps?' + gapQuery() + '&format=csv';
+  try {
+    const g = await api('gaps?' + gapQuery());
+    const h = g.household;
+    $('gap-head').innerHTML = `<h2 style="margin-top:0">What to get next</h2>
+      <p class="small">${g.scenarios.map(s => esc(s.name) + ' (' + s.days + ' days)').join(' + ')} · ${g.people} ${g.people === 1 ? 'person' : 'people'}${h.pets ? ' · ' + h.pets + ' pet' + (h.pets > 1 ? 's' : '') : ''} · ${new Date().toLocaleDateString()}</p>
+      <div class="sum"><span class="pill">${g.summary.gaps} to get</span><span class="pill">${g.summary.critical_gaps} critical</span><span class="pill">${g.summary.covered} covered</span></div>`;
+    const open = g.gaps.filter(x => !x.covered), done = g.gaps.filter(x => x.covered);
+    const row = x => `<tr class="${x.flags.join(' ')}"><td><span class="prio ${x.priority}">${x.priority}</span> <b>${esc(x.name)}</b>${x.surveyed ? '' : ' <span class="small muted">(not answered)</span>'}${x.flags.map(f => ` <span class="flag ${f}">${f === 'expiring' ? 'soon' : f}</span>`).join('')}<div class="small muted">${esc(catName(x.category))} · <a href="${esc(x.source)}" target="_blank" rel="noopener">source</a></div></td>
+      <td class="num">${fmt(x.short)} ${esc(x.unit)}<div class="small muted">have ${fmt(x.have)} of ${fmt(x.needed)}</div></td></tr>`;
+    let html = open.length ? `<table class="gl"><thead><tr><th>Item</th><th style="text-align:right">Still need</th></tr></thead><tbody>${open.map(row).join('')}</tbody></table>`
+      : '<p><b>✅ Nothing missing for this scenario.</b></p>';
+    if (g.expiry_alerts.length) html += `<h2>Check dates</h2><ul>${g.expiry_alerts.map(a => `<li><span class="flag ${a.flag}">${a.flag === 'expiring' ? 'soon' : a.flag}</span> ${esc(a.name)} · ${esc(a.expires)}${a.location ? ' · ' + esc(a.location) : ''}</li>`).join('')}</ul>`;
+    if (done.length) html += `<details class="noprint" style="margin-top:12px"><summary>Covered (${done.length})</summary><ul>${done.map(x => `<li>${esc(x.name)}</li>`).join('')}</ul></details>`;
+    $('gap-body').innerHTML = html;
+  } catch (e) { $('gap-body').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+// ---------------------------------------------------------------- inventory tab
+async function loadInvData() { INV = (await api('inventory')).inventory; }
+async function loadInv() {
+  await loadInvData();
+  const q = $('inv-q').value.trim().toLowerCase();
+  const rows = INV.filter(r => !q || (r.name + ' ' + r.location).toLowerCase().includes(q));
+  if (!rows.length) { $('inv-list').innerHTML = '<p class="muted">Nothing here yet. Use the Coach survey or add an item below.</p>'; return; }
+  let html = '', cur = null;
+  for (const r of rows) {
+    if (r.category !== cur) { if (cur !== null) html += '</tbody></table>'; cur = r.category; html += `<h2>${esc(catName(cur))}</h2><table class="gl"><tbody>`; }
+    html += `<tr class="${r.flag || ''}"><td><b>${esc(r.name)}</b> ${r.flag ? `<span class="flag ${r.flag}">${r.flag === 'expiring' ? 'soon' : 'expired'}</span>` : ''}
+      <div class="small muted">${r.status === 'enough' ? 'Have enough' : r.status === 'none' ? 'None' : fmt(r.qty) + ' ' + esc(r.unit)}${r.expires ? ' · expires ' + esc(r.expires) : ''}${r.location ? ' · ' + esc(r.location) : ''}</div></td>
+      <td class="num"><button class="small" data-ed="${r.id}">Edit</button> <button class="small" data-del="${r.id}">Delete</button></td></tr>`;
+  }
+  $('inv-list').innerHTML = html + '</tbody></table>';
+  $('inv-list').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => edit(INV.find(r => r.id === +b.dataset.ed)));
+  $('inv-list').querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    const r = INV.find(x => x.id === +b.dataset.del);
+    if (!confirm('Delete ' + r.name + '?')) return;
+    await api('inventory/' + r.id, {method: 'DELETE'}); loadInv();
+  });
+}
+$('inv-q').oninput = () => loadInv();
+function edit(r) {
+  r = r || {};
+  $('ed-id').value = r.id || ''; $('ed-item').value = r.item_id || ''; $('ed-custom').value = r.custom_name || '';
+  $('ed-qty').value = r.qty ?? ''; $('ed-unit').value = r.unit || ''; $('ed-exp').value = r.expires || '';
+  $('ed-status').value = r.status || 'some'; $('ed-loc').value = r.location || '';
+  $('ed-title').textContent = r.id ? 'Edit ' + r.name : 'Add an item';
+  $('ed-cancel').classList.toggle('hidden', !r.id); $('ed-msg').textContent = '';
+  if (r.id) $('ed-title').scrollIntoView({behavior: 'smooth'});
+}
+$('ed-item').onchange = () => { const it = itemById($('ed-item').value); if (it) $('ed-unit').value = it.unit; };
+$('ed-cancel').onclick = () => edit();
+$('ed-save').onclick = async () => {
+  const id = $('ed-id').value;
+  const body = {item_id: $('ed-item').value || null, custom_name: $('ed-custom').value, qty: $('ed-qty').value || 0, unit: $('ed-unit').value,
+    expires: $('ed-exp').value, status: $('ed-status').value, location: $('ed-loc').value};
+  try { await api(id ? 'inventory/' + id : 'inventory', {method: id ? 'PUT' : 'POST', body}); edit(); $('ed-msg').textContent = '✓ saved'; loadInv(); }
+  catch (e) { $('ed-msg').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+};
+$('imp-file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = JSON.parse(await f.text()), replace = $('imp-replace').checked;
+    const n = (data.inventory || []).length;
+    if (!confirm(`${replace ? 'Replace your inventory with' : 'Add'} ${n} items from ${f.name}?`)) return;
+    const r = await api('import', {method: 'POST', body: {confirm: true, replace, data}});
+    $('imp-msg').textContent = `✓ Imported ${r.imported} items.`; loadInv(); init();
+  } catch (err) { $('imp-msg').innerHTML = `<span class="err">${esc(err.message)}</span>`; }
+  e.target.value = '';
+};
+$('clear-all').onclick = async () => {
+  if (!confirm('Delete the household and every inventory item on this box? Export first if you want a copy.')) return;
+  await api('clear', {method: 'POST', body: {confirm: true}}); location.reload();
+};
+
+// ---------------------------------------------------------------- start
+async function init() {
+  CAT = await api('catalog');
+  HH = await api('household');
+  for (const k of ['adults', 'kids', 'infants', 'pets']) if (HH.saved) $('h-' + k).value = HH[k];
+  for (const k of ['prescriptions', 'power_device', 'mobility']) $('h-' + k).checked = !!HH[k];
+  $('h-notes').value = HH.notes || '';
+  $('sc-list').innerHTML = CAT.scenarios.map(s => `<label class="sc"><input type="checkbox" value="${s.id}" ${HH.scenarios.includes(s.id) ? 'checked' : ''}>
+    <div><b>${esc(s.name)}</b> <span class="small muted">· ${s.days} days</span><div class="d">${esc(s.description)}</div></div></label>`).join('');
+  $('ed-item').innerHTML = '<option value="">(my own item)</option>' + CAT.categories.map(c => `<optgroup label="${esc(c.name)}">${
+    items().filter(i => i.category === c.id).map(i => `<option value="${i.id}">${esc(i.name)}</option>`).join('')}</optgroup>`).join('');
+  $('guide-list').innerHTML = CAT.categories.map(c => `<div class="card"><h2 style="margin-top:0">${esc(c.name)}</h2><p>${esc(c.guidance)}</p>
+    <details><summary>Items (${items().filter(i => i.category === c.id).length})</summary><ul>${items().filter(i => i.category === c.id).map(i =>
+    `<li><b>${esc(i.name)}</b> · ${fmt(i.rule.amount)} ${esc(i.unit)} ${RULE[i.rule.kind]}${i.notes ? '<div class="small muted">' + esc(i.notes) + '</div>' : ''} <a class="small" href="${esc(i.source)}" target="_blank" rel="noopener">source</a></li>`).join('')}</ul></details>
+    <p class="small"><a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.source)}</a></p></div>`).join('');
+  await loadInvData();
+  show(HH.saved && HH.scenarios.length ? 2 : 1);
+}
+init().catch(e => { $('s1').insertAdjacentHTML('afterbegin', `<p class="err">Couldn't reach the Preparedness Coach service: ${esc(e.message)}</p>`); });
+</script>
+</body>
+</html>

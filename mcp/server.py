@@ -5,6 +5,7 @@ Wraps the services that already run on this box, over localhost only:
   library_search / read_article  -> kiwix-serve  (127.0.0.1:8099, /library)
   places_search / route          -> the web backend's /api/places and /api/route (127.0.0.1:8000)
   supplies_lookup                -> the supplies directory file (web/supplies/supplies.json)
+  prep_gaps                      -> Preparedness Coach gap list (GET /api/prep/gaps on 127.0.0.1:8094)
   status                         -> service health, disk, load
 
 Nothing here writes, executes, or reaches the Ask/LLM, admin, or translate features.
@@ -34,6 +35,7 @@ GH = os.environ.get("LANTERN_GH", "http://127.0.0.1:8989")
 SUPPLIES = os.environ.get("LANTERN_SUPPLIES", "/srv/prepper/web/supplies/supplies.json")
 DISKS = [p for p in os.environ.get("LANTERN_DISKS", "/,/srv/prepper-data").split(",") if p]
 HOSTS = [h.strip() for h in os.environ.get("LANTERN_MCP_HOSTS", "").split(",") if h.strip()]
+PREP = os.environ.get("LANTERN_PREP", "http://127.0.0.1:8094")
 PORT = int(os.environ.get("LANTERN_MCP_PORT", "8093"))
 
 MAX_ARTICLE_CHARS = 6000       # hard cap per read_article call
@@ -48,7 +50,7 @@ mcp = MCPServer(
         "Read-only tools for an offline Lantern drive: search and read the offline library "
         "(Wikipedia, medical, repair, survival and reference books), find addresses and places in California, "
         "get driving/walking/biking directions from the local router, look up which kinds of stores carry "
-        "an item, and check the drive's health. Search first, then read_article with a link from the results."
+        "an item, read the household's Preparedness Coach gap list, and check the drive's health. Search first, then read_article with a link from the results."
     ),
 )
 
@@ -344,6 +346,39 @@ async def supplies_lookup(query: str, lat: float | None = None, lon: float | Non
             "usually_carries": [d["cats"][c]["has"] for c in list(cats)[:2] if c in d["cats"]],
             "directory_built": d.get("built"), "source": d.get("source"),
             "note": "Store types only; stock is not known. Call ahead.", "results": out}
+
+
+# ----------------------------------------------------------------------------- preparedness coach
+@mcp.tool(annotations=RO)
+async def prep_gaps(scenario: str = "", days: int | None = None, limit: int = 25, include_covered: bool = False) -> dict:
+    """What this household still needs for an emergency, from the Preparedness Coach (read-only).
+
+    scenario: comma-separated ids from outage_short, outage_long, water_outage, earthquake, wildfire_evac, general
+    (empty = the scenarios saved in the Coach). days overrides each scenario's days (1-90). Needs are computed from
+    the household size and the confirmed inventory with plain arithmetic from Ready.gov/CDC guidance (for example
+    1 gallon of water per person per day). Items are sorted by priority (critical, important, nice) then by how much
+    is missing. limit is 1-100. Also returns inventory items that are expired or expire within 90 days.
+    """
+    limit = max(1, min(int(limit), 100))
+    q = {"scenario": (scenario or "").strip()[:200]}
+    if days:
+        q["days"] = max(1, min(int(days), 90))
+    try:
+        r = await _get(f"{PREP}/api/prep/gaps?" + urllib.parse.urlencode(q), timeout=10)
+        d = r.json()
+    except (httpx.HTTPError, ValueError):
+        return {"error": "The Preparedness Coach service isn't available."}
+    if r.status_code != 200:
+        return {"error": d.get("error", f"HTTP {r.status_code}"), "scenarios": d.get("scenarios")}
+    h = d.get("household", {})
+    rows = [g for g in d["gaps"] if include_covered or not g["covered"]][:limit]
+    return {"scenarios": d["scenarios"], "summary": d["summary"],
+            "household": {k: h.get(k) for k in ("adults", "kids", "infants", "pets", "prescriptions", "power_device", "mobility")},
+            "gaps": [{"item": g["name"], "priority": g["priority"], "short": g["short"], "unit": g["unit"],
+                      "needed": g["needed"], "have": g["have"], "category": g["category"], "answered": g["surveyed"],
+                      **({"expiry": g["flags"]} if g["flags"] else {}), "source": g["source"]} for g in rows],
+            "expiry_alerts": [{k: a[k] for k in ("name", "expires", "flag")} for a in d.get("expiry_alerts", [])[:20]],
+            "note": "Medicine lines say what to keep, never how much to take."}
 
 
 # ----------------------------------------------------------------------------- status

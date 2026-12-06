@@ -16,6 +16,7 @@ Transport: streamable HTTP (stateless, JSON responses) at `/mcp`. Built on the o
 | `places_search(query, lat?, lon?, limit=5)` | California street address or place ("200 N Spring St Los Angeles", "nearest pharmacy"). Max 10. | web backend `/api/places` |
 | `route(origin, destination, profile="car", max_steps=25)` | Turn-by-turn directions. Origin/destination are `lat,lon` or text. `profile`: car, foot, bike. No map geometry returned; max 60 steps. | web backend `/api/route` (GraphHopper) |
 | `supplies_lookup(query, lat?, lon?, limit=8)` | Which nearby places usually carry an item or store type ("insulin", "propane", "pharmacy"). Store *types* from OpenStreetMap, not stock. Max 15. | `web/supplies/supplies.json` (read from disk) |
+| `prep_gaps(scenario?, days?, limit=25, include_covered=false)` | The household's Preparedness Coach gap list: what is still needed for a scenario, by priority, plus expired or soon-expiring items. Read-only. | `/api/prep/gaps` (127.0.0.1:8094) |
 | `status()` | Library, routing and web health, disk space, load, memory, swap, CPU temperature, uptime. | local checks |
 
 All tools carry `readOnlyHint: true`. Output is capped everywhere: snippets 300 chars, steps 120 chars each,

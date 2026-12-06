@@ -1,0 +1,1081 @@
+{
+ "version": 1,
+ "title": "Preparedness Coach catalog",
+ "license": "Item text paraphrases US government public-domain guidance (Ready.gov/FEMA, CDC, NOAA/NWS). Each item cites its source.",
+ "categories": [
+  {
+   "id": "water_food",
+   "name": "Water & food",
+   "guidance": "Water first: CDC says store at least 1 gallon per person per day for 3 days, and try for a 2-week supply. Store-bought water: watch the date. Water you bottle yourself: food-grade containers, label with the date, replace every 6 months, keep at 50-70°F out of sunlight. Food: a several-day supply of non-perishable food your family will actually eat, plus a manual can opener. In an outage, keep the fridge and freezer closed: about 4 hours for the fridge, about 48 hours for a full freezer. When in doubt, throw it out.",
+   "source": "https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html"
+  },
+  {
+   "id": "medical",
+   "name": "Medical & first aid",
+   "guidance": "Keep a written list of every prescription (name, dosage, frequency, allergies, doctor and pharmacy) in your documents box and in each go bag. Talk to your doctor or pharmacist about building an emergency supply. Plan for medicines that need refrigeration (cooler and chemical ice packs). This page lists what to keep, never how much to take: follow the label or your clinician.",
+   "source": "https://www.ready.gov/disability"
+  },
+  {
+   "id": "sanitation",
+   "name": "Sanitation & household",
+   "guidance": "Hygiene keeps people healthy when water is short: wipes, hand sanitizer, soap, garbage bags and ties. Plastic sheeting, duct tape and scissors let you shelter in place. Don't let garbage pile up indoors.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "tools",
+   "name": "Tools & home safety",
+   "guidance": "Know where your water, gas and electric shutoffs are and keep the tool to turn them off next to them. Secure heavy furniture, the water heater and wall hangings before an earthquake. Keep a fire extinguisher where you can reach it.",
+   "source": "https://www.ready.gov/earthquakes"
+  },
+  {
+   "id": "power_comms",
+   "name": "Power & communications",
+   "guidance": "Power: a flashlight for every person, spare batteries, a charged power bank per phone. Generators, camp stoves and grills only outdoors, at least 20 feet from windows, doors and vents, never in a garage, and battery CO alarms on every level. Comms: a NOAA Weather Radio with tone alert, a written family communication plan with an out-of-area contact and meeting places, and texts instead of calls when networks are busy.",
+   "source": "https://www.ready.gov/power-outages"
+  },
+  {
+   "id": "docs",
+   "name": "Documents, cash & irreplaceables",
+   "guidance": "Make one waterproof, portable documents box (or pouch) and one digital copy. Inside: copies of IDs, birth certificates, Social Security cards, insurance policies, deed or lease, medical and immunization records, the medication list and a printed contact list. Keep small bills because ATMs and cards may not work. Scan family photos and keep the scans on an encrypted drive in the box and in a second place. Photograph or video each room for insurance. Spare house and car keys go in the box too. Review it every year.",
+   "source": "https://www.ready.gov/financial-preparedness"
+  },
+  {
+   "id": "kids",
+   "name": "Kids & infants",
+   "guidance": "Infants need formula, bottles, diapers, wipes and diaper rash cream. Use ready-to-feed formula if you can; if you must mix it, use bottled water. Pack books, games or puzzles to keep children calm, and include school and daycare in your plan.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "pets",
+   "name": "Pets",
+   "guidance": "Keep two pet kits: a larger one for sheltering at home and a light one for evacuating. Many public shelters and hotels don't take pets, so know a place that does and set up a buddy who can grab your pet. Microchip pets and keep the contact info current, with an out-of-area contact.",
+   "source": "https://www.ready.gov/pets"
+  },
+  {
+   "id": "gobag",
+   "name": "Go bags & evacuation",
+   "guidance": "One go bag per person that they can carry, plus a kit in the car. Store the bags where everyone knows to find them. Keep at least half a tank of gas at all times. Pick evacuation destinations in different directions, learn two routes out, and leave as soon as you are told to go.",
+   "source": "https://www.ready.gov/evacuation"
+  }
+ ],
+ "items": [
+  {
+   "id": "water",
+   "name": "Stored drinking water",
+   "category": "water_food",
+   "unit": "gallons",
+   "rule": {
+    "kind": "per_person_per_day",
+    "amount": 1
+   },
+   "notes": "At least 1 gallon per person per day for drinking, cooking and hygiene (CDC). Store more for pregnant women, sick people, pets or hot weather. Replace water you bottle yourself every 6 months.",
+   "source": "https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html",
+   "shelf_life_days": 182
+  },
+  {
+   "id": "bleach",
+   "name": "Unscented liquid household chlorine bleach",
+   "category": "water_food",
+   "unit": "bottle",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Label should say 5%-9% sodium hypochlorite. Used to disinfect water and to clean. Follow the amount on the bottle label or CDC's 'Making Water Safe in an Emergency' instructions for its strength. Not scented, color-safe or with added cleaners.",
+   "source": "https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html"
+  },
+  {
+   "id": "water_containers",
+   "name": "Food-grade water containers",
+   "category": "water_food",
+   "unit": "containers",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "FDA-approved food-grade containers with tight lids. Never reuse containers that held chemicals. Label 'drinking water' with the date.",
+   "source": "https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html"
+  },
+  {
+   "id": "water_prefilter",
+   "name": "Coffee filters or clean cloth for settling water",
+   "category": "water_food",
+   "unit": "pack",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Let particles settle or strain them out before boiling or disinfecting water of uncertain quality.",
+   "source": "https://www.ready.gov/water"
+  },
+  {
+   "id": "food",
+   "name": "Non-perishable food",
+   "category": "water_food",
+   "unit": "person-days",
+   "rule": {
+    "kind": "per_person_per_day",
+    "amount": 1
+   },
+   "notes": "Count person-days: one day of food for one person. Choose canned meats, fruits, vegetables, protein or fruit bars, cereal, peanut butter, dried fruit and shelf-stable milk that need no fridge, cooking or water. Remember special diets. Enter the earliest best-by date as the expiry.",
+   "source": "https://www.ready.gov/food"
+  },
+  {
+   "id": "can_opener",
+   "name": "Manual can opener",
+   "category": "water_food",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Keep it with the food.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "utensils",
+   "name": "Mess kits or paper plates, cups and plastic utensils",
+   "category": "water_food",
+   "unit": "set",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "fridge_thermo",
+   "name": "Refrigerator / freezer thermometer",
+   "category": "water_food",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Food above 40°F for two hours or more should be thrown out.",
+   "source": "https://www.ready.gov/food"
+  },
+  {
+   "id": "cooler",
+   "name": "Cooler and ice or ice packs",
+   "category": "water_food",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "For food (and refrigerated medicine) during a long outage. 25 lb of dry ice keeps a 10 cubic foot freezer below freezing for 3-4 days (Ready.gov); never let it touch food and handle it with heavy gloves.",
+   "source": "https://www.ready.gov/power-outages"
+  },
+  {
+   "id": "outdoor_stove",
+   "name": "Camp stove or grill with fuel (outdoor use only)",
+   "category": "water_food",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Charcoal grills and camp stoves are for outdoor use only. Canned food can be eaten cold from the can.",
+   "source": "https://www.ready.gov/food"
+  },
+  {
+   "id": "comfort_food",
+   "name": "Comfort / stress foods",
+   "category": "water_food",
+   "unit": "pack",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/food"
+  },
+  {
+   "id": "first_aid",
+   "name": "First aid kit",
+   "category": "medical",
+   "unit": "kit",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Check it twice a year and replace used or expired items.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "rx",
+   "name": "Prescription medicines (emergency supply)",
+   "category": "medical",
+   "unit": "days of supply",
+   "rule": {
+    "kind": "per_household_per_day",
+    "amount": 1
+   },
+   "notes": "Count the days your current supply lasts for the person with the shortest supply. Ask your doctor or pharmacist how to build an emergency supply. Never change how you take a medicine without them.",
+   "source": "https://www.ready.gov/disability",
+   "requires": "prescriptions"
+  },
+  {
+   "id": "med_list",
+   "name": "Written medication list",
+   "category": "medical",
+   "unit": "copies",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Names, dosage and frequency as your prescriber wrote them, diagnoses, medical supplies and allergies. One copy in the documents box, one in each go bag, one on your phone.",
+   "source": "https://www.ready.gov/disability"
+  },
+  {
+   "id": "otc",
+   "name": "Non-prescription medicines",
+   "category": "medical",
+   "unit": "kit",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Pain and fever relievers, anti-diarrhea medicine, antacids, laxatives, antihistamines. Use as the label says. Enter the earliest expiry date.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "rx_cooler",
+   "name": "Cooler and chemical ice packs for refrigerated medicine",
+   "category": "medical",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "If the power is out more than a day, discard refrigerated medicine unless its label says otherwise and ask your pharmacist for a new supply (Ready.gov).",
+   "source": "https://www.ready.gov/disability",
+   "requires": "prescriptions"
+  },
+  {
+   "id": "glasses",
+   "name": "Spare eyeglasses, contacts and lens solution",
+   "category": "medical",
+   "unit": "set",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "hearing",
+   "name": "Hearing-aid and assistive-device batteries",
+   "category": "medical",
+   "unit": "set",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Only if someone uses hearing aids or battery-powered assistive devices.",
+   "source": "https://www.ready.gov/disability"
+  },
+  {
+   "id": "med_device_power",
+   "name": "Backup power plan for a powered medical device",
+   "category": "medical",
+   "unit": "plan",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Ask your doctor what you can do to keep the device running in an outage, ask your power company about priority restoration, and keep the model, serial number and operating instructions with it. Keep a backup supply of oxygen if prescribed.",
+   "source": "https://www.ready.gov/disability",
+   "requires": "power_device"
+  },
+  {
+   "id": "med_device_battery",
+   "name": "Extra charged battery for medical or assistive device",
+   "category": "medical",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Keep spare batteries charged at all times.",
+   "source": "https://www.ready.gov/disability",
+   "requires": "power_device"
+  },
+  {
+   "id": "mobility_backup",
+   "name": "Backup mobility aids (manual chair, cane or walker, tire patch kit, pump)",
+   "category": "medical",
+   "unit": "set",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "A lightweight manual chair as a backup for a power wheelchair if possible; show others how to operate and fold your chair.",
+   "source": "https://www.ready.gov/disability",
+   "requires": "mobility"
+  },
+  {
+   "id": "medical_id",
+   "name": "Medical alert tags or bracelets",
+   "category": "medical",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "For anyone with a condition first responders must know about.",
+   "source": "https://www.ready.gov/disability"
+  },
+  {
+   "id": "wipes",
+   "name": "Moist towelettes",
+   "category": "sanitation",
+   "unit": "pack",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "trash_bags",
+   "name": "Garbage bags and plastic ties",
+   "category": "sanitation",
+   "unit": "box",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "For personal sanitation and trash.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "soap_sanitizer",
+   "name": "Soap and hand sanitizer",
+   "category": "sanitation",
+   "unit": "set",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "disinfect",
+   "name": "Disinfecting wipes or spray",
+   "category": "sanitation",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "hygiene",
+   "name": "Toilet paper, feminine supplies and personal hygiene items",
+   "category": "sanitation",
+   "unit": "person-days",
+   "rule": {
+    "kind": "per_person_per_day",
+    "amount": 1
+   },
+   "notes": "Count person-days of supplies.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "paper_towels",
+   "name": "Paper towels",
+   "category": "sanitation",
+   "unit": "rolls",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "plastic_sheeting",
+   "name": "Plastic sheeting, duct tape and scissors",
+   "category": "sanitation",
+   "unit": "set",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "To shelter in place or patch a broken window.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "masks",
+   "name": "N95 masks",
+   "category": "sanitation",
+   "unit": "masks",
+   "rule": {
+    "kind": "per_person",
+    "amount": 1
+   },
+   "notes": "Ready.gov: store an N95 mask for smoke; the kit list adds a dust mask for contaminated air. One per person is a Lantern default.",
+   "source": "https://www.ready.gov/wildfires"
+  },
+  {
+   "id": "shutoff_tool",
+   "name": "Wrench or pliers to turn off utilities",
+   "category": "tools",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Keep it at the gas shutoff and know where the water and main electric shutoffs are. Only turn gas off if you smell gas or are told to; the utility must turn it back on.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "fire_ext",
+   "name": "Fire extinguisher",
+   "category": "tools",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "matches",
+   "name": "Matches in a waterproof container",
+   "category": "tools",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "work_gloves",
+   "name": "Work gloves and sturdy shoes",
+   "category": "tools",
+   "unit": "pairs",
+   "rule": {
+    "kind": "per_person",
+    "amount": 1
+   },
+   "notes": "For cleanup: long sleeves, long pants, work gloves and thick-soled shoes. Children should not do cleanup work.",
+   "source": "https://www.ready.gov/earthquakes"
+  },
+  {
+   "id": "secure_home",
+   "name": "Heavy furniture, water heater and TVs secured",
+   "category": "tools",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Strap bookcases, the fridge and the water heater; put heavy and breakable things on low shelves.",
+   "source": "https://www.ready.gov/earthquakes"
+  },
+  {
+   "id": "maps",
+   "name": "Local paper maps",
+   "category": "tools",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Mark two routes out of your area.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "paper_pencil",
+   "name": "Paper and pencil",
+   "category": "tools",
+   "unit": "set",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "flashlight",
+   "name": "Flashlights",
+   "category": "power_comms",
+   "unit": "each",
+   "rule": {
+    "kind": "per_person",
+    "amount": 1
+   },
+   "notes": "Ready.gov: have flashlights for every household member. Avoid candles.",
+   "source": "https://www.ready.gov/power-outages"
+  },
+  {
+   "id": "batteries",
+   "name": "Extra batteries",
+   "category": "power_comms",
+   "unit": "sets",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Match the sizes your flashlights, radio and devices take. Enter the earliest expiry date.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "power_bank",
+   "name": "Phone chargers and backup battery (power bank)",
+   "category": "power_comms",
+   "unit": "each",
+   "rule": {
+    "kind": "per_person",
+    "amount": 1
+   },
+   "notes": "Ready.gov lists a cell phone with chargers and a backup battery. One per person is a Lantern default. Keep them charged.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "lantern",
+   "name": "Battery-powered lantern",
+   "category": "power_comms",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Lights a whole room and helps with sign language or lip reading in the dark.",
+   "source": "https://www.ready.gov/disability"
+  },
+  {
+   "id": "power_station",
+   "name": "Portable power station or solar charger",
+   "category": "power_comms",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "An alternative power source for phones, lights and small devices. Batteries can run indoors; fuel engines can't.",
+   "source": "https://www.ready.gov/power-outages"
+  },
+  {
+   "id": "co_alarm",
+   "name": "Battery or battery-backup CO alarms on every level and near sleeping areas",
+   "category": "power_comms",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Test them when clocks change; replace per the maker or every 5 years (CDC).",
+   "source": "https://www.cdc.gov/carbon-monoxide/about/index.html",
+   "shelf_life_days": 1825
+  },
+  {
+   "id": "generator",
+   "name": "Generator with heavy-duty extension cords",
+   "category": "power_comms",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Only outdoors, at least 20 feet from windows, doors and vents; never in a garage; let it cool before refueling; keep it dry. Never connect it to house wiring without a proper transfer switch installed by a pro.",
+   "source": "https://www.ready.gov/power-outages"
+  },
+  {
+   "id": "power_needs",
+   "name": "List of everything you rely on that needs electricity",
+   "category": "power_comms",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Includes medical devices, sump pumps, garage doors and well pumps. Find out whether your home phone works in an outage.",
+   "source": "https://www.ready.gov/power-outages"
+  },
+  {
+   "id": "weather_radio",
+   "name": "NOAA Weather Radio with tone alert (battery or hand-crank)",
+   "category": "power_comms",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "NOAA Weather Radio All Hazards broadcasts NWS warnings 24/7. Ready.gov also lists a battery or hand-crank radio. For deaf or hard-of-hearing members pick one with a text display and flashing alert.",
+   "source": "https://www.weather.gov/nwr/"
+  },
+  {
+   "id": "comm_plan",
+   "name": "Written family communication plan",
+   "category": "power_comms",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Who to contact, how, and where to meet. Use Ready.gov's fillable Family Emergency Plan form. Practice it.",
+   "source": "https://www.ready.gov/plan"
+  },
+  {
+   "id": "oos_contact",
+   "name": "Out-of-area contact everyone knows",
+   "category": "power_comms",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "A relative or friend out of state who everyone calls or texts to check in; local lines may be jammed. Text instead of calling to save battery.",
+   "source": "https://www.ready.gov/earthquakes"
+  },
+  {
+   "id": "meeting_places",
+   "name": "Meeting places (near home and outside the neighborhood)",
+   "category": "power_comms",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/plan"
+  },
+  {
+   "id": "whistle",
+   "name": "Whistle",
+   "category": "power_comms",
+   "unit": "each",
+   "rule": {
+    "kind": "per_person",
+    "amount": 1
+   },
+   "notes": "To signal for help if trapped. Ready.gov lists one per kit; one per person (in each go bag) is a Lantern default.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "doc_box",
+   "name": "Waterproof, portable documents box or pouch",
+   "category": "docs",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Keeps the copies below together so you can grab them in one move.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "id_copies",
+   "name": "Copies of photo IDs, birth certificates and Social Security cards",
+   "category": "docs",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Needed to prove identity, reconnect with family and apply for FEMA assistance.",
+   "source": "https://www.ready.gov/financial-preparedness"
+  },
+  {
+   "id": "insurance_copies",
+   "name": "Copies of insurance policies (home or renters, health, life, auto)",
+   "category": "docs",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Check what hazards are covered; standard homeowners policies don't cover floods or earthquakes.",
+   "source": "https://www.ready.gov/financial-preparedness"
+  },
+  {
+   "id": "financial_docs",
+   "name": "Copies of deed or lease, bank, income and tax records",
+   "category": "docs",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/financial-preparedness"
+  },
+  {
+   "id": "medical_records",
+   "name": "Health insurance cards, immunization records and doctor contacts",
+   "category": "docs",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/financial-preparedness"
+  },
+  {
+   "id": "contact_list",
+   "name": "Printed contact list",
+   "category": "docs",
+   "unit": "copies",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Family, out-of-area contact, doctors, pharmacy, insurance agents, bank, utilities, school, vet. Phones die; paper doesn't.",
+   "source": "https://www.ready.gov/disability"
+  },
+  {
+   "id": "cash",
+   "name": "Cash in small bills",
+   "category": "docs",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "ATMs and cards may not work in a disaster. Keep a small amount at home in a safe place. The amount is your call.",
+   "source": "https://www.ready.gov/financial-preparedness"
+  },
+  {
+   "id": "digital_copies",
+   "name": "Digital copies of documents (encrypted drive and/or password-protected cloud)",
+   "category": "docs",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Ready.gov: make copies and keep them in a secure, password-protected digital space.",
+   "source": "https://www.ready.gov/wildfires"
+  },
+  {
+   "id": "photos",
+   "name": "Family photos and irreplaceable files scanned and backed up",
+   "category": "docs",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Keep one copy in the documents box and one in a second place (another home, safe deposit box or cloud).",
+   "source": "https://www.ready.gov/financial-preparedness"
+  },
+  {
+   "id": "home_inventory",
+   "name": "Photo or video inventory of your home and valuables",
+   "category": "docs",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Document and insure your property now; walk each room with a phone camera.",
+   "source": "https://www.ready.gov/financial-preparedness"
+  },
+  {
+   "id": "spare_keys",
+   "name": "Spare house and car keys",
+   "category": "docs",
+   "unit": "set",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Consider giving a trusted person a key.",
+   "source": "https://www.ready.gov/disability"
+  },
+  {
+   "id": "formula",
+   "name": "Infant formula",
+   "category": "kids",
+   "unit": "days of supply",
+   "rule": {
+    "kind": "per_infant_per_day",
+    "amount": 1
+   },
+   "notes": "Ready-to-feed formula is easiest. If you must mix it, use bottled water, or boiled water as a last resort.",
+   "source": "https://www.ready.gov/food",
+   "requires": "infants"
+  },
+  {
+   "id": "bottles",
+   "name": "Bottles",
+   "category": "kids",
+   "unit": "set",
+   "rule": {
+    "kind": "per_infant",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit",
+   "requires": "infants"
+  },
+  {
+   "id": "diapers",
+   "name": "Diapers",
+   "category": "kids",
+   "unit": "days of supply",
+   "rule": {
+    "kind": "per_infant_per_day",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit",
+   "requires": "infants"
+  },
+  {
+   "id": "baby_wipes",
+   "name": "Baby wipes and diaper rash cream",
+   "category": "kids",
+   "unit": "set",
+   "rule": {
+    "kind": "per_infant",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit",
+   "requires": "infants"
+  },
+  {
+   "id": "baby_food",
+   "name": "Food for infants",
+   "category": "kids",
+   "unit": "days of supply",
+   "rule": {
+    "kind": "per_infant_per_day",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/food",
+   "requires": "infants"
+  },
+  {
+   "id": "activities",
+   "name": "Books, games and puzzles for children",
+   "category": "kids",
+   "unit": "set",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/kit",
+   "requires": "kids"
+  },
+  {
+   "id": "school_plan",
+   "name": "School and daycare emergency plans known",
+   "category": "kids",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Know how the school releases children in an emergency and who is allowed to pick them up.",
+   "source": "https://www.ready.gov/wildfires",
+   "requires": "kids"
+  },
+  {
+   "id": "pet_food",
+   "name": "Pet food in an airtight, waterproof container",
+   "category": "pets",
+   "unit": "pet-days",
+   "rule": {
+    "kind": "per_pet_per_day",
+    "amount": 1
+   },
+   "notes": "Count pet-days: one day of food for one pet.",
+   "source": "https://www.ready.gov/pets",
+   "requires": "pets"
+  },
+  {
+   "id": "pet_water",
+   "name": "Pet water and bowl",
+   "category": "pets",
+   "unit": "pet-days",
+   "rule": {
+    "kind": "per_pet_per_day",
+    "amount": 1
+   },
+   "notes": "Ready.gov says several days of water; amount depends on the animal.",
+   "source": "https://www.ready.gov/pets",
+   "requires": "pets"
+  },
+  {
+   "id": "pet_meds",
+   "name": "Extra supply of pet medicine",
+   "category": "pets",
+   "unit": "set",
+   "rule": {
+    "kind": "per_pet",
+    "amount": 1
+   },
+   "notes": "In a waterproof container. Ask your vet about a pet first aid kit.",
+   "source": "https://www.ready.gov/pets",
+   "requires": "pets"
+  },
+  {
+   "id": "pet_id",
+   "name": "Collar with ID tag, harness or leash (plus backups)",
+   "category": "pets",
+   "unit": "set",
+   "rule": {
+    "kind": "per_pet",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/pets",
+   "requires": "pets"
+  },
+  {
+   "id": "pet_carrier",
+   "name": "Carrier or crate",
+   "category": "pets",
+   "unit": "each",
+   "rule": {
+    "kind": "per_pet",
+    "amount": 1
+   },
+   "notes": "Ideally one per pet; leave it out so pets get used to it.",
+   "source": "https://www.ready.gov/pets",
+   "requires": "pets"
+  },
+  {
+   "id": "pet_sanitation",
+   "name": "Litter, litter box, newspaper, paper towels and bags",
+   "category": "pets",
+   "unit": "set",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/pets",
+   "requires": "pets"
+  },
+  {
+   "id": "pet_records",
+   "name": "Pet records, registration and a photo of you with your pet",
+   "category": "pets",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Waterproof copy plus a digital copy; the photo proves ownership if you are separated.",
+   "source": "https://www.ready.gov/pets",
+   "requires": "pets"
+  },
+  {
+   "id": "pet_plan",
+   "name": "Pet-friendly place to go and a pet buddy",
+   "category": "pets",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Most public shelters only allow service animals.",
+   "source": "https://www.ready.gov/pets",
+   "requires": "pets"
+  },
+  {
+   "id": "go_bag",
+   "name": "Go bag each person can carry",
+   "category": "gobag",
+   "unit": "bags",
+   "rule": {
+    "kind": "per_person",
+    "amount": 1
+   },
+   "notes": "Store airtight bags in an easy-to-carry container. Everyone should know where the bags are. One per person is a Lantern default.",
+   "source": "https://www.ready.gov/evacuation"
+  },
+  {
+   "id": "go_clothes",
+   "name": "Change of clothes and sturdy shoes",
+   "category": "gobag",
+   "unit": "sets",
+   "rule": {
+    "kind": "per_person",
+    "amount": 1
+   },
+   "notes": "Long pants, long sleeves and a hat give some protection when evacuating.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "bedding",
+   "name": "Sleeping bag or warm blanket",
+   "category": "gobag",
+   "unit": "each",
+   "rule": {
+    "kind": "per_person",
+    "amount": 1
+   },
+   "notes": "Ready.gov: one for each person.",
+   "source": "https://www.ready.gov/kit"
+  },
+  {
+   "id": "car_kit",
+   "name": "Emergency kit in the car",
+   "category": "gobag",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "",
+   "source": "https://www.ready.gov/evacuation"
+  },
+  {
+   "id": "half_tank",
+   "name": "Car kept at least half full of fuel",
+   "category": "gobag",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Gas stations may be closed or unable to pump during power outages. Fill up when evacuation seems likely.",
+   "source": "https://www.ready.gov/evacuation"
+  },
+  {
+   "id": "evac_plan",
+   "name": "Evacuation destinations and two routes out",
+   "category": "gobag",
+   "unit": "done",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Pick places in different directions (a friend's home in another town, a motel). Check local evacuation zones.",
+   "source": "https://www.ready.gov/evacuation"
+  },
+  {
+   "id": "work_kit",
+   "name": "Grab-and-go kit at work",
+   "category": "gobag",
+   "unit": "each",
+   "rule": {
+    "kind": "per_household",
+    "amount": 1
+   },
+   "notes": "Be ready to shelter at work for at least 24 hours: food, water, medicines and walking shoes.",
+   "source": "https://www.ready.gov/kit"
+  }
+ ]
+}

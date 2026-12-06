@@ -1,0 +1,1163 @@
+{
+ "version": 1,
+ "scenarios": [
+  {
+   "id": "outage_short",
+   "name": "Power outage, 1-3 days",
+   "days": 3,
+   "description": "Short outage at home. Water still runs, but no fridge, lights, internet or card readers.",
+   "source": "https://www.ready.gov/power-outages",
+   "items": [
+    {
+     "item_id": "water",
+     "priority": "critical"
+    },
+    {
+     "item_id": "food",
+     "priority": "critical"
+    },
+    {
+     "item_id": "can_opener",
+     "priority": "critical"
+    },
+    {
+     "item_id": "first_aid",
+     "priority": "critical"
+    },
+    {
+     "item_id": "rx",
+     "priority": "critical"
+    },
+    {
+     "item_id": "flashlight",
+     "priority": "critical"
+    },
+    {
+     "item_id": "batteries",
+     "priority": "critical"
+    },
+    {
+     "item_id": "weather_radio",
+     "priority": "critical"
+    },
+    {
+     "item_id": "power_bank",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_device_power",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_device_battery",
+     "priority": "critical"
+    },
+    {
+     "item_id": "formula",
+     "priority": "critical"
+    },
+    {
+     "item_id": "diapers",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_food",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_water",
+     "priority": "critical"
+    },
+    {
+     "item_id": "co_alarm",
+     "priority": "critical"
+    },
+    {
+     "item_id": "rx_cooler",
+     "priority": "critical"
+    },
+    {
+     "item_id": "cash",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_list",
+     "priority": "important"
+    },
+    {
+     "item_id": "otc",
+     "priority": "important"
+    },
+    {
+     "item_id": "fridge_thermo",
+     "priority": "important"
+    },
+    {
+     "item_id": "cooler",
+     "priority": "important"
+    },
+    {
+     "item_id": "comm_plan",
+     "priority": "important"
+    },
+    {
+     "item_id": "oos_contact",
+     "priority": "important"
+    },
+    {
+     "item_id": "contact_list",
+     "priority": "important"
+    },
+    {
+     "item_id": "hygiene",
+     "priority": "important"
+    },
+    {
+     "item_id": "wipes",
+     "priority": "important"
+    },
+    {
+     "item_id": "trash_bags",
+     "priority": "important"
+    },
+    {
+     "item_id": "baby_food",
+     "priority": "important"
+    },
+    {
+     "item_id": "pet_meds",
+     "priority": "important"
+    },
+    {
+     "item_id": "power_needs",
+     "priority": "important"
+    },
+    {
+     "item_id": "lantern",
+     "priority": "nice"
+    },
+    {
+     "item_id": "power_station",
+     "priority": "nice"
+    },
+    {
+     "item_id": "outdoor_stove",
+     "priority": "nice"
+    },
+    {
+     "item_id": "comfort_food",
+     "priority": "nice"
+    },
+    {
+     "item_id": "activities",
+     "priority": "nice"
+    },
+    {
+     "item_id": "generator",
+     "priority": "nice"
+    },
+    {
+     "item_id": "utensils",
+     "priority": "nice"
+    }
+   ]
+  },
+  {
+   "id": "outage_long",
+   "name": "Power outage, 1-2 weeks",
+   "days": 14,
+   "description": "Long outage at home. Stores, gas stations and ATMs may be closed. Uses CDC's 2-week supply goal.",
+   "source": "https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html",
+   "items": [
+    {
+     "item_id": "water",
+     "priority": "critical"
+    },
+    {
+     "item_id": "food",
+     "priority": "critical"
+    },
+    {
+     "item_id": "can_opener",
+     "priority": "critical"
+    },
+    {
+     "item_id": "first_aid",
+     "priority": "critical"
+    },
+    {
+     "item_id": "rx",
+     "priority": "critical"
+    },
+    {
+     "item_id": "flashlight",
+     "priority": "critical"
+    },
+    {
+     "item_id": "batteries",
+     "priority": "critical"
+    },
+    {
+     "item_id": "weather_radio",
+     "priority": "critical"
+    },
+    {
+     "item_id": "power_bank",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_device_power",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_device_battery",
+     "priority": "critical"
+    },
+    {
+     "item_id": "formula",
+     "priority": "critical"
+    },
+    {
+     "item_id": "diapers",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_food",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_water",
+     "priority": "critical"
+    },
+    {
+     "item_id": "co_alarm",
+     "priority": "critical"
+    },
+    {
+     "item_id": "rx_cooler",
+     "priority": "critical"
+    },
+    {
+     "item_id": "cash",
+     "priority": "critical"
+    },
+    {
+     "item_id": "bleach",
+     "priority": "critical"
+    },
+    {
+     "item_id": "water_containers",
+     "priority": "critical"
+    },
+    {
+     "item_id": "hygiene",
+     "priority": "critical"
+    },
+    {
+     "item_id": "trash_bags",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_list",
+     "priority": "important"
+    },
+    {
+     "item_id": "otc",
+     "priority": "important"
+    },
+    {
+     "item_id": "fridge_thermo",
+     "priority": "important"
+    },
+    {
+     "item_id": "cooler",
+     "priority": "important"
+    },
+    {
+     "item_id": "outdoor_stove",
+     "priority": "important"
+    },
+    {
+     "item_id": "comm_plan",
+     "priority": "important"
+    },
+    {
+     "item_id": "oos_contact",
+     "priority": "important"
+    },
+    {
+     "item_id": "meeting_places",
+     "priority": "important"
+    },
+    {
+     "item_id": "contact_list",
+     "priority": "important"
+    },
+    {
+     "item_id": "wipes",
+     "priority": "important"
+    },
+    {
+     "item_id": "soap_sanitizer",
+     "priority": "important"
+    },
+    {
+     "item_id": "disinfect",
+     "priority": "important"
+    },
+    {
+     "item_id": "power_station",
+     "priority": "important"
+    },
+    {
+     "item_id": "baby_food",
+     "priority": "important"
+    },
+    {
+     "item_id": "bottles",
+     "priority": "important"
+    },
+    {
+     "item_id": "baby_wipes",
+     "priority": "important"
+    },
+    {
+     "item_id": "pet_meds",
+     "priority": "important"
+    },
+    {
+     "item_id": "pet_sanitation",
+     "priority": "important"
+    },
+    {
+     "item_id": "power_needs",
+     "priority": "important"
+    },
+    {
+     "item_id": "mobility_backup",
+     "priority": "important"
+    },
+    {
+     "item_id": "hearing",
+     "priority": "important"
+    },
+    {
+     "item_id": "lantern",
+     "priority": "nice"
+    },
+    {
+     "item_id": "generator",
+     "priority": "nice"
+    },
+    {
+     "item_id": "comfort_food",
+     "priority": "nice"
+    },
+    {
+     "item_id": "activities",
+     "priority": "nice"
+    },
+    {
+     "item_id": "utensils",
+     "priority": "nice"
+    },
+    {
+     "item_id": "paper_towels",
+     "priority": "nice"
+    },
+    {
+     "item_id": "maps",
+     "priority": "nice"
+    },
+    {
+     "item_id": "paper_pencil",
+     "priority": "nice"
+    }
+   ]
+  },
+  {
+   "id": "water_outage",
+   "name": "Water outage or boil-water notice",
+   "days": 3,
+   "description": "Taps off or unsafe. CDC's 3-day minimum; add the 1-2 week scenario for a longer one.",
+   "source": "https://www.cdc.gov/water-emergency/about/how-to-create-and-store-an-emergency-water-supply.html",
+   "items": [
+    {
+     "item_id": "water",
+     "priority": "critical"
+    },
+    {
+     "item_id": "bleach",
+     "priority": "critical"
+    },
+    {
+     "item_id": "water_containers",
+     "priority": "critical"
+    },
+    {
+     "item_id": "formula",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_water",
+     "priority": "critical"
+    },
+    {
+     "item_id": "rx",
+     "priority": "critical"
+    },
+    {
+     "item_id": "wipes",
+     "priority": "important"
+    },
+    {
+     "item_id": "soap_sanitizer",
+     "priority": "important"
+    },
+    {
+     "item_id": "disinfect",
+     "priority": "important"
+    },
+    {
+     "item_id": "trash_bags",
+     "priority": "important"
+    },
+    {
+     "item_id": "hygiene",
+     "priority": "important"
+    },
+    {
+     "item_id": "water_prefilter",
+     "priority": "important"
+    },
+    {
+     "item_id": "food",
+     "priority": "important"
+    },
+    {
+     "item_id": "utensils",
+     "priority": "important"
+    },
+    {
+     "item_id": "paper_towels",
+     "priority": "important"
+    },
+    {
+     "item_id": "baby_wipes",
+     "priority": "important"
+    },
+    {
+     "item_id": "outdoor_stove",
+     "priority": "nice"
+    },
+    {
+     "item_id": "cooler",
+     "priority": "nice"
+    }
+   ]
+  },
+  {
+   "id": "earthquake",
+   "name": "Earthquake",
+   "days": 14,
+   "description": "Shelter at home after a big quake; water, power, roads and phones may be out for a long time. Uses CDC's 2-week supply goal. Includes the go bag in case your home is unsafe.",
+   "source": "https://www.ready.gov/earthquakes",
+   "items": [
+    {
+     "item_id": "water",
+     "priority": "critical"
+    },
+    {
+     "item_id": "food",
+     "priority": "critical"
+    },
+    {
+     "item_id": "can_opener",
+     "priority": "critical"
+    },
+    {
+     "item_id": "first_aid",
+     "priority": "critical"
+    },
+    {
+     "item_id": "rx",
+     "priority": "critical"
+    },
+    {
+     "item_id": "flashlight",
+     "priority": "critical"
+    },
+    {
+     "item_id": "batteries",
+     "priority": "critical"
+    },
+    {
+     "item_id": "weather_radio",
+     "priority": "critical"
+    },
+    {
+     "item_id": "power_bank",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_device_power",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_device_battery",
+     "priority": "critical"
+    },
+    {
+     "item_id": "formula",
+     "priority": "critical"
+    },
+    {
+     "item_id": "diapers",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_food",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_water",
+     "priority": "critical"
+    },
+    {
+     "item_id": "shutoff_tool",
+     "priority": "critical"
+    },
+    {
+     "item_id": "fire_ext",
+     "priority": "critical"
+    },
+    {
+     "item_id": "work_gloves",
+     "priority": "critical"
+    },
+    {
+     "item_id": "secure_home",
+     "priority": "critical"
+    },
+    {
+     "item_id": "oos_contact",
+     "priority": "critical"
+    },
+    {
+     "item_id": "comm_plan",
+     "priority": "critical"
+    },
+    {
+     "item_id": "meeting_places",
+     "priority": "critical"
+    },
+    {
+     "item_id": "go_bag",
+     "priority": "critical"
+    },
+    {
+     "item_id": "whistle",
+     "priority": "critical"
+    },
+    {
+     "item_id": "co_alarm",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_list",
+     "priority": "important"
+    },
+    {
+     "item_id": "otc",
+     "priority": "important"
+    },
+    {
+     "item_id": "bleach",
+     "priority": "important"
+    },
+    {
+     "item_id": "water_containers",
+     "priority": "important"
+    },
+    {
+     "item_id": "hygiene",
+     "priority": "important"
+    },
+    {
+     "item_id": "trash_bags",
+     "priority": "important"
+    },
+    {
+     "item_id": "wipes",
+     "priority": "important"
+    },
+    {
+     "item_id": "soap_sanitizer",
+     "priority": "important"
+    },
+    {
+     "item_id": "plastic_sheeting",
+     "priority": "important"
+    },
+    {
+     "item_id": "masks",
+     "priority": "important"
+    },
+    {
+     "item_id": "doc_box",
+     "priority": "important"
+    },
+    {
+     "item_id": "id_copies",
+     "priority": "important"
+    },
+    {
+     "item_id": "insurance_copies",
+     "priority": "important"
+    },
+    {
+     "item_id": "contact_list",
+     "priority": "important"
+    },
+    {
+     "item_id": "cash",
+     "priority": "important"
+    },
+    {
+     "item_id": "spare_keys",
+     "priority": "important"
+    },
+    {
+     "item_id": "bedding",
+     "priority": "important"
+    },
+    {
+     "item_id": "go_clothes",
+     "priority": "important"
+    },
+    {
+     "item_id": "school_plan",
+     "priority": "important"
+    },
+    {
+     "item_id": "pet_carrier",
+     "priority": "important"
+    },
+    {
+     "item_id": "pet_id",
+     "priority": "important"
+    },
+    {
+     "item_id": "pet_plan",
+     "priority": "important"
+    },
+    {
+     "item_id": "mobility_backup",
+     "priority": "important"
+    },
+    {
+     "item_id": "glasses",
+     "priority": "important"
+    },
+    {
+     "item_id": "rx_cooler",
+     "priority": "important"
+    },
+    {
+     "item_id": "outdoor_stove",
+     "priority": "nice"
+    },
+    {
+     "item_id": "lantern",
+     "priority": "nice"
+    },
+    {
+     "item_id": "power_station",
+     "priority": "nice"
+    },
+    {
+     "item_id": "digital_copies",
+     "priority": "nice"
+    },
+    {
+     "item_id": "photos",
+     "priority": "nice"
+    },
+    {
+     "item_id": "home_inventory",
+     "priority": "nice"
+    },
+    {
+     "item_id": "financial_docs",
+     "priority": "nice"
+    },
+    {
+     "item_id": "maps",
+     "priority": "nice"
+    },
+    {
+     "item_id": "cooler",
+     "priority": "nice"
+    },
+    {
+     "item_id": "generator",
+     "priority": "nice"
+    },
+    {
+     "item_id": "activities",
+     "priority": "nice"
+    }
+   ]
+  },
+  {
+   "id": "wildfire_evac",
+   "name": "Wildfire evacuation (go bags)",
+   "days": 3,
+   "description": "Leave fast with what you can carry: go bags, documents, medicine, pets. Several days of supplies in the bag or car trunk.",
+   "source": "https://www.ready.gov/wildfires",
+   "items": [
+    {
+     "item_id": "go_bag",
+     "priority": "critical"
+    },
+    {
+     "item_id": "water",
+     "priority": "critical"
+    },
+    {
+     "item_id": "food",
+     "priority": "critical"
+    },
+    {
+     "item_id": "rx",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_list",
+     "priority": "critical"
+    },
+    {
+     "item_id": "masks",
+     "priority": "critical"
+    },
+    {
+     "item_id": "doc_box",
+     "priority": "critical"
+    },
+    {
+     "item_id": "id_copies",
+     "priority": "critical"
+    },
+    {
+     "item_id": "cash",
+     "priority": "critical"
+    },
+    {
+     "item_id": "power_bank",
+     "priority": "critical"
+    },
+    {
+     "item_id": "evac_plan",
+     "priority": "critical"
+    },
+    {
+     "item_id": "half_tank",
+     "priority": "critical"
+    },
+    {
+     "item_id": "formula",
+     "priority": "critical"
+    },
+    {
+     "item_id": "diapers",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_carrier",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_food",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_water",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_id",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_device_battery",
+     "priority": "critical"
+    },
+    {
+     "item_id": "first_aid",
+     "priority": "important"
+    },
+    {
+     "item_id": "flashlight",
+     "priority": "important"
+    },
+    {
+     "item_id": "batteries",
+     "priority": "important"
+    },
+    {
+     "item_id": "weather_radio",
+     "priority": "important"
+    },
+    {
+     "item_id": "go_clothes",
+     "priority": "important"
+    },
+    {
+     "item_id": "glasses",
+     "priority": "important"
+    },
+    {
+     "item_id": "insurance_copies",
+     "priority": "important"
+    },
+    {
+     "item_id": "medical_records",
+     "priority": "important"
+    },
+    {
+     "item_id": "contact_list",
+     "priority": "important"
+    },
+    {
+     "item_id": "digital_copies",
+     "priority": "important"
+    },
+    {
+     "item_id": "spare_keys",
+     "priority": "important"
+    },
+    {
+     "item_id": "oos_contact",
+     "priority": "important"
+    },
+    {
+     "item_id": "meeting_places",
+     "priority": "important"
+    },
+    {
+     "item_id": "car_kit",
+     "priority": "important"
+    },
+    {
+     "item_id": "maps",
+     "priority": "important"
+    },
+    {
+     "item_id": "pet_meds",
+     "priority": "important"
+    },
+    {
+     "item_id": "pet_records",
+     "priority": "important"
+    },
+    {
+     "item_id": "pet_plan",
+     "priority": "important"
+    },
+    {
+     "item_id": "school_plan",
+     "priority": "important"
+    },
+    {
+     "item_id": "bottles",
+     "priority": "important"
+    },
+    {
+     "item_id": "baby_wipes",
+     "priority": "important"
+    },
+    {
+     "item_id": "mobility_backup",
+     "priority": "important"
+    },
+    {
+     "item_id": "bedding",
+     "priority": "nice"
+    },
+    {
+     "item_id": "photos",
+     "priority": "nice"
+    },
+    {
+     "item_id": "home_inventory",
+     "priority": "nice"
+    },
+    {
+     "item_id": "activities",
+     "priority": "nice"
+    },
+    {
+     "item_id": "whistle",
+     "priority": "nice"
+    },
+    {
+     "item_id": "hearing",
+     "priority": "nice"
+    },
+    {
+     "item_id": "wipes",
+     "priority": "nice"
+    }
+   ]
+  },
+  {
+   "id": "general",
+   "name": "General disaster kit",
+   "days": 3,
+   "description": "Ready.gov basic kit: on your own for several days, at home or away.",
+   "source": "https://www.ready.gov/kit",
+   "items": [
+    {
+     "item_id": "water",
+     "priority": "critical"
+    },
+    {
+     "item_id": "food",
+     "priority": "critical"
+    },
+    {
+     "item_id": "can_opener",
+     "priority": "critical"
+    },
+    {
+     "item_id": "first_aid",
+     "priority": "critical"
+    },
+    {
+     "item_id": "rx",
+     "priority": "critical"
+    },
+    {
+     "item_id": "flashlight",
+     "priority": "critical"
+    },
+    {
+     "item_id": "batteries",
+     "priority": "critical"
+    },
+    {
+     "item_id": "weather_radio",
+     "priority": "critical"
+    },
+    {
+     "item_id": "power_bank",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_device_power",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_device_battery",
+     "priority": "critical"
+    },
+    {
+     "item_id": "formula",
+     "priority": "critical"
+    },
+    {
+     "item_id": "diapers",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_food",
+     "priority": "critical"
+    },
+    {
+     "item_id": "pet_water",
+     "priority": "critical"
+    },
+    {
+     "item_id": "doc_box",
+     "priority": "critical"
+    },
+    {
+     "item_id": "id_copies",
+     "priority": "critical"
+    },
+    {
+     "item_id": "cash",
+     "priority": "critical"
+    },
+    {
+     "item_id": "comm_plan",
+     "priority": "critical"
+    },
+    {
+     "item_id": "oos_contact",
+     "priority": "critical"
+    },
+    {
+     "item_id": "med_list",
+     "priority": "important"
+    },
+    {
+     "item_id": "otc",
+     "priority": "important"
+    },
+    {
+     "item_id": "whistle",
+     "priority": "important"
+    },
+    {
+     "item_id": "masks",
+     "priority": "important"
+    },
+    {
+     "item_id": "plastic_sheeting",
+     "priority": "important"
+    },
+    {
+     "item_id": "wipes",
+     "priority": "important"
+    },
+    {
+     "item_id": "trash_bags",
+     "priority": "important"
+    },
+    {
+     "item_id": "shutoff_tool",
+     "priority": "important"
+    },
+    {
+     "item_id": "maps",
+     "priority": "important"
+    },
+    {
+     "item_id": "fire_ext",
+     "priority": "important"
+    },
+    {
+     "item_id": "matches",
+     "priority": "important"
+    },
+    {
+     "item_id": "go_bag",
+     "priority": "important"
+    },
+    {
+     "item_id": "bedding",
+     "priority": "important"
+    },
+    {
+     "item_id": "go_clothes",
+     "priority": "important"
+    },
+    {
+     "item_id": "insurance_copies",
+     "priority": "important"
+    },
+    {
+     "item_id": "contact_list",
+     "priority": "important"
+    },
+    {
+     "item_id": "meeting_places",
+     "priority": "important"
+    },
+    {
+     "item_id": "glasses",
+     "priority": "important"
+    },
+    {
+     "item_id": "baby_food",
+     "priority": "important"
+    },
+    {
+     "item_id": "bottles",
+     "priority": "important"
+    },
+    {
+     "item_id": "pet_meds",
+     "priority": "important"
+    },
+    {
+     "item_id": "pet_id",
+     "priority": "important"
+    },
+    {
+     "item_id": "pet_carrier",
+     "priority": "important"
+    },
+    {
+     "item_id": "car_kit",
+     "priority": "important"
+    },
+    {
+     "item_id": "utensils",
+     "priority": "nice"
+    },
+    {
+     "item_id": "paper_towels",
+     "priority": "nice"
+    },
+    {
+     "item_id": "paper_pencil",
+     "priority": "nice"
+    },
+    {
+     "item_id": "activities",
+     "priority": "nice"
+    },
+    {
+     "item_id": "financial_docs",
+     "priority": "nice"
+    },
+    {
+     "item_id": "medical_id",
+     "priority": "nice"
+    },
+    {
+     "item_id": "hygiene",
+     "priority": "nice"
+    },
+    {
+     "item_id": "soap_sanitizer",
+     "priority": "nice"
+    },
+    {
+     "item_id": "disinfect",
+     "priority": "nice"
+    },
+    {
+     "item_id": "lantern",
+     "priority": "nice"
+    },
+    {
+     "item_id": "power_station",
+     "priority": "nice"
+    },
+    {
+     "item_id": "digital_copies",
+     "priority": "nice"
+    },
+    {
+     "item_id": "photos",
+     "priority": "nice"
+    },
+    {
+     "item_id": "home_inventory",
+     "priority": "nice"
+    },
+    {
+     "item_id": "spare_keys",
+     "priority": "nice"
+    },
+    {
+     "item_id": "work_kit",
+     "priority": "nice"
+    }
+   ]
+  }
+ ]
+}

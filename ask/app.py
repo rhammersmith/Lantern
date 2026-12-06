@@ -14,6 +14,7 @@ from PIL import Image, ImageOps
 import pillow_heif
 
 import retrieve
+import addrsearch
 
 pillow_heif.register_heif_opener()
 app = FastAPI(title="Lantern")
@@ -1079,6 +1080,10 @@ def _nearest_of(kinds, lat, lon, limit):
     return rows
 
 def _find_places(q, lat, lon, limit=8):
+    if addrsearch.looks_like_address(q):          # '200 Lincoln Ave Salinas': street addresses come from routing/addresses.db
+        try: found = addrsearch.find_addresses(q, lat, lon, limit)
+        except Exception: found = []
+        if found: return found
     ql0 = re.sub(r"^(nearest|closest|nearby)\s+", "", q.lower().strip())
     if ql0 in CATEGORIES:
         rows = _nearest_of(CATEGORIES[ql0], lat, lon, limit)

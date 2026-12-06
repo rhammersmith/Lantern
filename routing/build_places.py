@@ -6,7 +6,7 @@ then stores them in SQLite FTS5: /srv/prepper/routing/places.db (name, kind, cit
 """
 import json, os, sqlite3, subprocess, sys, tempfile
 
-PBF = "/srv/prepper/osm/california-latest.osm.pbf"
+PBF = "/srv/prepper-data/osm/california-latest.osm.pbf"   # moved to the SSD; street addresses live in addresses.db, see build_address_index.py
 DB = "/srv/prepper/routing/places.db"
 # What people would want to route to in an emergency, plus towns and landmarks.
 FILTERS = [

@@ -250,7 +250,7 @@ web/                 Front end, guides, vendor JS, books catalog
 agent/               Admin bot, helpers, recipes, llmgate
 index/               PDF index builders
 supplies/            OpenStreetMap supplies-directory builders
-routing/             GraphHopper example config and place scripts
+routing/             GraphHopper example config, place and street-address search scripts (docs/ADDRESSES.md)
 scripts/             Host scripts (Wi-Fi watchdog, status, ZIM helpers, tile build)
 systemd/             prepper-* unit files
 firewall/            nftables ruleset for the hotspot

@@ -1,0 +1,8 @@
+[Unit]
+Description=Renew Lantern hotspot HTTPS certificate
+After=tailscaled.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/lantern-hotspot-cert

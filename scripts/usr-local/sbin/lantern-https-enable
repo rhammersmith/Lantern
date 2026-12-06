@@ -1,0 +1,16 @@
+#!/bin/bash
+# Enable the hotspot HTTPS nginx site only when the certificate files exist.
+# Safe to run before nginx -t / start so a missing cert cannot block port 80.
+set -euo pipefail
+
+CERT=/etc/lantern/tls/lantern.crt
+KEY=/etc/lantern/tls/lantern.key
+SRC=/etc/nginx/sites-available/lantern-hotspot-https
+LINK=/etc/nginx/sites-enabled/lantern-hotspot-https
+
+if [ -s "$CERT" ] && [ -s "$KEY" ] && [ -f "$SRC" ]; then
+    ln -sfn "$SRC" "$LINK"
+else
+    rm -f "$LINK"
+    echo "lantern-https-enable: cert or site file missing; HTTPS site disabled (HTTP on port 80 still works)" >&2
+fi

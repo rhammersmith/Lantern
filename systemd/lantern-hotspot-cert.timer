@@ -1,0 +1,10 @@
+[Unit]
+Description=Weekly renewal of Lantern hotspot HTTPS certificate
+
+[Timer]
+OnCalendar=weekly
+Persistent=yes
+RandomizedDelaySec=1h
+
+[Install]
+WantedBy=timers.target

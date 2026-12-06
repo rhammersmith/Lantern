@@ -1,0 +1,66 @@
+#!/bin/bash
+# Fetch the Tailscale / Let's Encrypt cert for the box MagicDNS name and
+# install it for the hotspot HTTPS server. Reload nginx only if files changed.
+set -euo pipefail
+
+DIR=/etc/lantern/tls
+CERT=$DIR/lantern.crt
+KEY=$DIR/lantern.key
+DOMAIN_FILE=$DIR/domain
+TMP=$DIR/.renew
+LOG=${LANTERN_CERT_LOG:-/srv/prepper/logs/hotspot-cert.log}
+
+log() {
+    local msg
+    msg="$(date -Iseconds) $*"
+    echo "$msg"
+    mkdir -p "$(dirname "$LOG")" 2>/dev/null || true
+    echo "$msg" >> "$LOG" 2>/dev/null || true
+}
+
+if [ ! -s "$DOMAIN_FILE" ]; then
+    log "ERROR: set the MagicDNS name in $DOMAIN_FILE (for example lantern.<tailnet>.ts.net)"
+    exit 1
+fi
+DOMAIN=$(tr -d ' \t\r\n' < "$DOMAIN_FILE")
+if [ -z "$DOMAIN" ]; then
+    log "ERROR: $DOMAIN_FILE is empty"
+    exit 1
+fi
+
+umask 077
+mkdir -p "$DIR" "$TMP"
+chmod 0700 "$DIR" "$TMP"
+
+if ! /usr/bin/tailscale cert --cert-file "$TMP/lantern.crt" --key-file "$TMP/lantern.key" "$DOMAIN"; then
+    log "ERROR: tailscale cert failed for $DOMAIN"
+    rm -f "$TMP/lantern.crt" "$TMP/lantern.key"
+    exit 1
+fi
+
+chmod 0644 "$TMP/lantern.crt"
+chmod 0600 "$TMP/lantern.key"
+chown root:root "$TMP/lantern.crt" "$TMP/lantern.key"
+
+changed=0
+if ! cmp -s "$TMP/lantern.crt" "$CERT" 2>/dev/null || ! cmp -s "$TMP/lantern.key" "$KEY" 2>/dev/null; then
+    changed=1
+    mv "$TMP/lantern.crt" "$CERT"
+    mv "$TMP/lantern.key" "$KEY"
+    log "installed updated certificate for $DOMAIN"
+else
+    rm -f "$TMP/lantern.crt" "$TMP/lantern.key"
+    log "certificate unchanged for $DOMAIN"
+fi
+
+/usr/local/sbin/lantern-https-enable
+
+if [ "$changed" -eq 1 ]; then
+    if /usr/sbin/nginx -t; then
+        /bin/systemctl reload nginx
+        log "nginx reloaded"
+    else
+        log "ERROR: nginx -t failed, not reloading"
+        exit 1
+    fi
+fi

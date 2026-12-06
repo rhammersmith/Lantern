@@ -46,7 +46,9 @@ ZIM files, PDFs, search databases, or model weights.
   the hotspot, and the library, with Gemma as the offline fallback.
 - **Hotspot and remote access** — NetworkManager runs an access point
   (`10.42.0.1`) with a captive portal. nginx is the only public door on
-  port 80. An nftables ruleset limits the Wi-Fi interface to the web server,
+  port 80, and optionally on `10.42.0.1:443` for a trusted HTTPS name on
+  the hotspot (see [Optional: trusted HTTPS on the hotspot](#optional-trusted-https-on-the-hotspot)).
+  An nftables ruleset limits the Wi-Fi interface to the web server,
   DNS, and DHCP. The same site is reachable on the LAN and over Tailscale;
   the admin bot is also published on the tailnet.
 - **Maps, routes, and supplies** — An offline California map (MapLibre +
@@ -67,7 +69,7 @@ flowchart LR
   end
 
   subgraph pi [Raspberry Pi 5]
-    NGX["nginx :80"]
+    NGX["nginx :80 / AP :443"]
     WEB["Static site /srv/prepper/web"]
     ASK["Ask backend uvicorn :8000"]
     RET["retrieve.py + PDF index"]
@@ -222,9 +224,12 @@ this software.
   WAV, M4A, AAC, MP3, OGG, and WebM are accepted. The page converts the
   clip in the browser to 16 kHz mono WAV before upload.
 - **Hold to talk** records from the microphone, but only on a secure
-  (HTTPS) page. It is hidden on the plain HTTP hotspot address; upload a
-  voice memo there, or open Translate over an HTTPS remote connection
-  such as Tailscale.
+  (HTTPS) page. It is hidden on the plain HTTP hotspot address
+  (`http://10.42.0.1`). After you set up [trusted HTTPS on the
+  hotspot](#optional-trusted-https-on-the-hotspot), open Translate at
+  `https://lantern.<tailnet>.ts.net/translate` while joined to the
+  Lantern Wi-Fi — that page is trusted and works with no internet. You
+  can also upload a voice memo, or use the same address over Tailscale.
 - iPhone Voice Memos: open the memo, use the … menu, Save to Files, then
   pick it on the Translate page (use **Choose any file** if it is greyed
   out).
@@ -256,8 +261,8 @@ routing/             GraphHopper example config, place and street-address search
 scripts/             Host scripts (Wi-Fi watchdog, status, ZIM helpers, tile build)
 systemd/             prepper-* unit files
 firewall/            nftables ruleset for the hotspot
-nginx/               Site and proxy snippets
-etc/                 dnsmasq captive-portal and PAM snippets
+nginx/               Site, optional hotspot HTTPS, and proxy snippets
+etc/                 dnsmasq captive-portal, optional HTTPS DNS pin, and PAM snippets
 library.xml          Kiwix catalog (paths only; ZIM files not included)
 content-lists/       Kiwix download URL lists
 docs/PLAN.md         Sanitized on-box plan
@@ -305,6 +310,69 @@ account that runs the services.
 7. **Start** — `systemctl enable --now` the `prepper-*` units and nginx.
    Check `scripts/usr-local/bin/prepper-status`. On first boot, confirm
    the hotspot, `/library/`, Ask, and `/admin` (after login).
+8. **Optional: trusted HTTPS on the hotspot** — Follow the section below
+   if you want Hold to talk to work on the Wi-Fi AP without internet.
+
+
+## Optional: trusted HTTPS on the hotspot
+
+The captive portal stays at `http://10.42.0.1`. Browsers only treat a page
+as a secure context (needed for the Translate microphone) when it is
+served over HTTPS with a trusted certificate. Tailscale already issues a
+Let's Encrypt certificate for the box MagicDNS name
+(`lantern.<tailnet>.ts.net`) and serves the site on the tailnet. The same
+certificate can be used on the hotspot, so a phone joined to the Lantern
+Wi-Fi can open that name over HTTPS with no internet.
+
+This is optional. Skip it if you only use Hold to talk over Tailscale, or
+if you are fine uploading a voice memo on the plain HTTP address.
+
+1. Write your MagicDNS name (for example `lantern.<tailnet>.ts.net`) to
+   `/etc/lantern/tls/domain`. Install `scripts/usr-local/sbin/lantern-hotspot-cert`
+   and `scripts/usr-local/sbin/lantern-https-enable` to `/usr/local/sbin`.
+2. Run `lantern-hotspot-cert` once while the box can reach the internet.
+   It writes `/etc/lantern/tls/lantern.crt` and `lantern.key` (key mode
+   `0600`, root-owned) using `tailscale cert`.
+3. Install `nginx/snippets/lantern-locations.conf` as
+   `/etc/nginx/snippets/lantern-locations.conf`, use `nginx/site.conf` as
+   the port-80 site, and install `nginx/hotspot-https.conf` as
+   `/etc/nginx/sites-available/lantern-hotspot-https` after replacing
+   `lantern.<tailnet>.ts.net` with the same MagicDNS name. The HTTPS
+   server listens only on `10.42.0.1:443` so it does not bind `0.0.0.0`
+   or the tailnet address — `tailscale serve` already owns port 443 on
+   the tailnet.
+4. Install `systemd/nginx-lantern-https.conf` as
+   `/etc/systemd/system/nginx.service.d/lantern-https.conf`. The
+   `ExecStartPre` hook runs `lantern-https-enable`, which creates the
+   `sites-enabled` symlink only when the cert files exist, so nginx can
+   still start (and port 80 still works) after a reboot if the cert is
+   missing.
+5. Install `etc/dnsmasq-hotspot-https.conf` into NetworkManager's shared
+   dnsmasq directory (again replacing the MagicDNS placeholder). The
+   existing wildcard already answers every name with `10.42.0.1`; this
+   pin just makes the secure hostname explicit. Reactivate the
+   `prepper-hotspot` connection only if you need dnsmasq to reread the
+   file; that briefly drops Wi-Fi clients. The hotspot watchdog uses
+   that connection id, so do not rename it.
+6. Allow TCP 443 inbound on the hotspot interface only, in
+   `firewall/nftables-prepper.nft`. Leave other ports unchanged.
+7. Enable the weekly timer: `systemd/lantern-hotspot-cert.service` and
+   `lantern-hotspot-cert.timer`. It renews the cert, reloads nginx only
+   if the files changed, and logs to the journal and
+   `/srv/prepper/logs/hotspot-cert.log`. Let's Encrypt certificates last
+   about 90 days; the box needs occasional internet to renew.
+8. Check with
+   `curl --resolve lantern.<tailnet>.ts.net:443:10.42.0.1 https://lantern.<tailnet>.ts.net/translate`
+   (no `-k`; the certificate should verify) and
+   `dig @10.42.0.1 lantern.<tailnet>.ts.net` (should return `10.42.0.1`).
+   Confirm `http://10.42.0.1/` and the captive-portal probes still work,
+   and that Tailscale HTTPS on the tailnet is unchanged.
+
+On a phone: join the Lantern Wi-Fi, then open
+`https://lantern.<tailnet>.ts.net/translate` in the real browser (not the
+small sign-in window). If the page does not load, turn off cellular data
+and any private DNS / iCloud Private Relay for a moment so the phone uses
+the hotspot's DNS.
 
 ## Content sources
 

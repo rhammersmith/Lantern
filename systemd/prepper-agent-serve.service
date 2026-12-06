@@ -1,7 +1,7 @@
 [Unit]
-Description=Expose Lantern admin bot on Tailscale
-After=tailscaled.service prepper-agent.service
-Wants=tailscaled.service
+Description=Expose Lantern (nginx, including /admin) on Tailscale HTTPS
+After=tailscaled.service nginx.service
+Wants=tailscaled.service nginx.service
 
 [Service]
 Type=simple

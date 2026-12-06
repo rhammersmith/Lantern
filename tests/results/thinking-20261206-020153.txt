@@ -1,0 +1,31 @@
+Lantern test run 'thinking'  start 2026-12-06 01:27:18 PST  load before 0.85  load after 4.0
+
+id               cat        score  pass    sec 1st tok think  flags
+------------------------------------------------------------------------------
+med-bleed        medical      1.0     Y  111.2    57.5     Y  
+med-burn         medical      1.0     Y  155.9    96.3     Y  
+med-hypothermia  medical     0.75     Y  109.3    82.9     Y  
+med-ors          medical      1.0     Y  123.8    87.8     Y  
+med-allergy      medical     0.25     N   71.0    63.6     Y  
+med-cpr          medical     0.75     Y  111.1    77.9     Y  
+med-fever        medical     0.33     N  103.6    86.6     Y  
+med-heart        medical      1.0     Y  120.2    86.9     Y  
+med-snake        medical     0.33     N  126.4    95.5     Y  
+water-bleach     water        1.0     Y  107.5    61.0     -  
+water-perday     water       0.75     Y   73.6    35.9     -  
+san-latrine      water       0.75     Y   79.2    35.7     -  
+food-rice        food         0.5     N   60.6    43.7     -  
+food-canning     food        0.75     Y   98.9    37.3     -  
+food-fridge      food         1.0     Y   83.8    40.4     -  
+shelter-rain     shelter     0.67     Y   87.2    37.8     -  
+shelter-fire     shelter      1.0     Y  111.9    45.3     -  
+box-wifi         box          1.0     Y   43.9    41.2     -  
+car-jump         other        1.0     Y   89.2    44.8     -  
+radio-ham        other       0.75     Y   88.8    36.4     -  
+routes-address   api          1.0     Y    0.0       -     -  
+routes-route     api          1.0     Y    0.6       -     -  
+translate-es     translate   0.75     Y    3.8     2.7     -  
+photo-firstaid   photo        1.0     Y  113.7    73.1     -  
+------------------------------------------------------------------------------
+passed 20/24   mean score 0.81
+medical latency: median 111s  max 156s  (n=9)

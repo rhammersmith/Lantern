@@ -1,0 +1,31 @@
+Lantern test run 'baseline'  start 2026-12-06 00:45:01 PST  load before 1.01  load after 4.13
+
+id               cat        score  pass    sec 1st tok think  flags
+------------------------------------------------------------------------------
+med-bleed        medical      1.0     Y   78.3    37.6     -  
+med-burn         medical      1.0     Y  156.9    51.1     -  
+med-hypothermia  medical     0.75     Y   86.3    42.1     -  
+med-ors          medical      1.0     Y  126.2    56.7     -  
+med-allergy      medical     0.25     N   73.9    55.2     -  
+med-cpr          medical     0.75     Y   65.2    37.4     -  
+med-fever        medical     0.67     Y   79.5    51.0     -  
+med-heart        medical      1.0     Y   87.3    48.2     -  
+med-snake        medical      1.0     Y  140.6    78.0     -  
+water-bleach     water        1.0     Y   89.0    51.3     -  
+water-perday     water       0.75     Y   74.7    37.3     -  
+san-latrine      water       0.75     Y   79.0    37.1     -  
+food-rice        food         0.5     N   62.2    44.9     -  
+food-canning     food         1.0     Y   90.4    37.5     -  
+food-fridge      food         1.0     Y   84.3    41.1     -  
+shelter-rain     shelter     0.67     Y  102.9    38.9     -  
+shelter-fire     shelter      1.0     Y  105.3    45.6     -  
+box-wifi         box          0.0     N    0.3       -     -  ERROR,EMPTY
+car-jump         other        1.0     Y   88.7    45.2     -  
+radio-ham        other       0.75     Y   73.6    37.8     -  
+routes-address   api          1.0     Y    0.0       -     -  
+routes-route     api          1.0     Y    1.5       -     -  
+translate-es     translate    1.0     Y    3.6     2.7     -  
+photo-firstaid   photo        1.0     Y   92.0    73.2     -  
+------------------------------------------------------------------------------
+passed 21/24   mean score 0.83
+medical latency: median 86s  max 157s  (n=9)

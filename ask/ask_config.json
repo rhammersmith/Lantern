@@ -1,0 +1,6 @@
+{
+  "medical_thinking": false,
+  "thinking_budget_tokens": 450,
+  "answer_tokens": 700,
+  "thinking_excerpt_chars": 4800
+}

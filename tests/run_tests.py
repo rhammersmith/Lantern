@@ -23,10 +23,13 @@ def multipart(fields, files):
     return out + f"--{b}--\r\n".encode(), f"multipart/form-data; boundary={b}"
 
 
+ENGINE = "offline"   # --engine: offline (default, comparable with older runs) or auto (Grok online mode if configured)
+
+
 def sse_call(url, data, ctype, timeout=1500):
     req = urllib.request.Request(url, data=data, headers={"Content-Type": ctype})
     t0 = time.time()
-    ans, ev_types, err, first, done, thinking, sources = "", [], None, None, {}, False, 0
+    ans, ev_types, err, first, done, thinking, sources, engine = "", [], None, None, {}, False, 0, None
     with urllib.request.urlopen(req, timeout=timeout) as r:
         for raw in r:
             line = raw.decode("utf-8", "replace").strip()
@@ -34,6 +37,10 @@ def sse_call(url, data, ctype, timeout=1500):
                 continue
             ev = json.loads(line[6:])
             t = ev.get("type")
+            if t == "engine":
+                engine = ev.get("engine")
+            elif t == "reset":
+                ans = ""
             if t == "token":
                 if first is None:
                     first = time.time() - t0
@@ -48,7 +55,7 @@ def sse_call(url, data, ctype, timeout=1500):
                 thinking = True
     return {"answer": ans.strip() or (done.get("translation") or done.get("text") or "").strip(), "error": err,
             "first_token_s": round(first, 1) if first else None, "thinking": thinking, "sources": sources,
-            "seconds": round(time.time() - t0, 1)}
+            "seconds": round(time.time() - t0, 1), "engine": engine or done.get("engine")}
 
 
 def get_json(url, timeout=60):
@@ -61,14 +68,14 @@ def get_json(url, timeout=60):
 def run_one(q, base):
     k = q["kind"]
     if k == "ask":
-        d, c = multipart({"question": q["q"]}, {})
+        d, c = multipart({"question": q["q"], "engine": ENGINE}, {})
         return sse_call(base + "/api/ask", d, c)
     if k == "ask-photo":
         img = open(os.path.join(HERE, q["photo"]), "rb").read()
-        d, c = multipart({"question": q["q"]}, {"photo": (q["photo"], img, "image/jpeg")})
+        d, c = multipart({"question": q["q"], "engine": ENGINE}, {"photo": (q["photo"], img, "image/jpeg")})
         return sse_call(base + "/api/ask", d, c)
     if k == "translate":
-        return sse_call(base + "/api/translate", json.dumps({"text": q["text"], "source": "en", "target": q["target"]}).encode(),
+        return sse_call(base + "/api/translate?engine=" + ENGINE, json.dumps({"text": q["text"], "source": "en", "target": q["target"]}).encode(),
                         "application/json")
     if k == "places":
         body, s = get_json(base + "/api/places?" + urllib.parse.urlencode({"q": q["q"]}))
@@ -99,12 +106,12 @@ def score(q, res):
 
 
 def table(rows, meta):
-    L = [f"Lantern test run '{meta['label']}'  start {meta['started']}  load before {meta['load_before']}  load after {meta['load_after']}", "",
-         f"{'id':<17}{'cat':<10}{'score':>6}{'pass':>6}{'sec':>7}{'1st tok':>8}{'think':>6}  flags", "-" * 78]
+    L = [f"Lantern test run '{meta['label']}' (engine {meta.get('engine', 'offline')})  start {meta['started']}  load before {meta['load_before']}  load after {meta['load_after']}", "",
+         f"{'id':<17}{'cat':<10}{'score':>6}{'pass':>6}{'sec':>7}{'1st tok':>8}{'think':>6}  engine flags", "-" * 78]
     for r in rows:
         flags = ",".join(f for f, on in (("ERROR", r["error"]), ("REFUSAL", r["refusal"]), ("EMPTY", r["empty"])) if on)
         L.append(f"{r['id']:<17}{r['cat']:<10}{r['score']:>6}{('Y' if r['pass'] else 'N'):>6}{r['seconds']:>7}"
-                 f"{(r['first_token_s'] if r['first_token_s'] is not None else '-'):>8}{('Y' if r['thinking'] else '-'):>6}  {flags}")
+                 f"{(r['first_token_s'] if r['first_token_s'] is not None else '-'):>8}{('Y' if r['thinking'] else '-'):>6}  {(r.get('engine') or '-'):<6} {flags}")
     med = [r["seconds"] for r in rows if r["cat"] == "medical"]
     L += ["-" * 78, f"passed {sum(r['pass'] for r in rows)}/{len(rows)}   mean score {statistics.mean(r['score'] for r in rows):.2f}"]
     if med:
@@ -118,14 +125,17 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--force", action="store_true", help="run even if the Pi is busy")
     ap.add_argument("--base", default="http://127.0.0.1:8000")
+    ap.add_argument("--engine", default="offline", choices=["offline", "auto"])
     a = ap.parse_args()
+    global ENGINE
+    ENGINE = a.engine
     qs = json.load(open(os.path.join(HERE, "questions.json")))
     if a.only:
         qs = [q for q in qs if q["id"] in a.only.split(",")]
     load = os.getloadavg()[0]
     if load > 2.0 and not a.force:
         sys.exit(f"Load is {load:.1f} (>2.0). Wait for the Pi to be idle or pass --force.")
-    meta = {"label": a.label, "started": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "load_before": round(load, 2)}
+    meta = {"label": a.label, "started": time.strftime("%Y-%m-%d %H:%M:%S %Z"), "load_before": round(load, 2), "engine": a.engine}
     rows = []
     for q in qs:
         try:

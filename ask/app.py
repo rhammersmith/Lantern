@@ -15,6 +15,7 @@ import pillow_heif
 
 import retrieve
 import addrsearch
+import online   # optional Grok online mode (off unless a key is configured)
 
 pillow_heif.register_heif_opener()
 app = FastAPI(title="Lantern")
@@ -570,7 +571,7 @@ def _leading_sources(question):
 def sse(obj): return f"data: {json.dumps(obj)}\n\n"
 
 @app.post("/api/ask")
-async def ask(question: str = Form(""), photo: UploadFile | None = File(None)):
+async def ask(question: str = Form(""), photo: UploadFile | None = File(None), engine: str = Form("")):
     question = question.strip()[:600]
     img = None
     if photo is not None and photo.filename:
@@ -637,24 +638,47 @@ async def ask(question: str = Form(""), photo: UploadFile | None = File(None)):
                                      "chat_template_kwargs": {"enable_thinking": True},
                                      "thinking_budget_tokens": int(cfg["thinking_budget_tokens"])})
                     got_text, n_think = False, 0
-                    for attempt in (0, 1):
-                        async with client.stream("POST", f"{LLM}/v1/chat/completions", json=body, timeout=900) as r:
-                            async for line in r.aiter_lines():
-                                if not line.startswith("data: ") or line.strip() == "data: [DONE]": continue
-                                try: d = json.loads(line[6:])["choices"][0]["delta"]
-                                except Exception: continue
-                                if d.get("reasoning_content"):      # thinking is never shown to the user
-                                    n_think += 1
-                                    if n_think % 25 == 1: yield sse({"type": "thinking", "thinking": True})
-                                if d.get("content"):
-                                    got_text = True; yield sse({"type": "token", "text": d["content"]})
-                        if got_text or not think: break
-                        # thinking used the whole budget without an answer: ask again with thinking off
-                        body = {"messages": body["messages"], "max_tokens": 800, "temperature": 0.2, "stream": True}
-                        yield sse({"type": "status", "text": "Writing an answer…"})
+                    engine_used = "gemma"
+                    # Optional online mode: same sources and rules, only the writing step goes to Grok. Photos stay local.
+                    if not img and online.wanted(engine, cfg) and await asyncio.get_running_loop().run_in_executor(POOL, online.reachable):
+                        yield sse({"type": "status", "text": "Asking Grok (online)…"})
+                        sent, reason = False, ""
+                        try:
+                            async for piece in online.stream_chat([{"role": "system", "content": online.online_system(SYSTEM)},
+                                                                   {"role": "user", "content": content}], 1500, cfg):
+                                if not sent:
+                                    sent = True
+                                    yield sse({"type": "engine", "engine": "grok", "label": "Grok (online)", "model": online.model(cfg)})
+                                yield sse({"type": "token", "text": piece})
+                            if not sent: reason = "empty answer"
+                        except online.OnlineError as ex:
+                            reason = str(ex) or "error"
+                        if sent and not reason:
+                            engine_used = "grok"
+                        else:
+                            print(f"ask: Grok fallback to local model: {reason}", flush=True)
+                            if sent: yield sse({"type": "reset"})
+                            yield sse({"type": "fallback", "reason": reason[:160], "text": "Grok didn't answer, so the offline AI is writing it…"})
+                    if engine_used == "gemma":
+                        yield sse({"type": "engine", "engine": "gemma", "label": "Gemma (offline)"})
+                        for attempt in (0, 1):
+                            async with client.stream("POST", f"{LLM}/v1/chat/completions", json=body, timeout=900) as r:
+                                async for line in r.aiter_lines():
+                                    if not line.startswith("data: ") or line.strip() == "data: [DONE]": continue
+                                    try: d = json.loads(line[6:])["choices"][0]["delta"]
+                                    except Exception: continue
+                                    if d.get("reasoning_content"):      # thinking is never shown to the user
+                                        n_think += 1
+                                        if n_think % 25 == 1: yield sse({"type": "thinking", "thinking": True})
+                                    if d.get("content"):
+                                        got_text = True; yield sse({"type": "token", "text": d["content"]})
+                            if got_text or not think: break
+                            # thinking used the whole budget without an answer: ask again with thinking off
+                            body = {"messages": body["messages"], "max_tokens": 800, "temperature": 0.2, "stream": True}
+                            yield sse({"type": "status", "text": "Writing an answer…"})
             secs = round(time.time() - t0)
             _queue_finish(kind, secs)
-            yield sse({"type": "done", "seconds": secs})
+            yield sse({"type": "done", "seconds": secs, "engine": engine_used})
         except Exception as ex:
             yield sse({"type": "error", "text": f"Something went wrong: {type(ex).__name__}. Please try again."})
         finally:
@@ -955,6 +979,11 @@ async def _read_translate_request(request: Request):
         pass
     return text, source_key, target, img_uri, raw_photo, raw_audio
 
+@app.get("/api/online")
+def online_status():
+    """Is Grok online mode available? (Never returns the key.)"""
+    return online.status(ask_config())
+
 @app.get("/api/languages")
 def languages():
     return {"languages": [{"code": c, "name": n, "rtl": c in RTL_LANGS} for c, n in LANGS.items()]}
@@ -1002,6 +1031,7 @@ async def translate(request: Request):
         return JSONResponse({"error": "Type some text, add a photo, or add a voice memo."}, status_code=400)
 
     wants_json = "application/json" in (request.headers.get("accept") or "").lower() and "text/event-stream" not in (request.headers.get("accept") or "").lower()
+    t_engine = request.query_params.get("engine", "")
 
     async def run():
         t0 = time.time()
@@ -1046,26 +1076,44 @@ async def translate(request: Request):
                             {"role": "user", "content": text},
                         ]
                         max_tokens = 1024
-                    body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0.2, "stream": True}
-                    async with client.stream("POST", f"{LLM}/v1/chat/completions", json=body, timeout=900) as r:
-                        if r.status_code >= 400:
-                            err = await r.aread()
-                            try:
-                                msg = json.loads(err).get("error", {}).get("message") or err.decode()[:300]
-                            except Exception:
-                                msg = (err or b"")[:300].decode("utf-8", "replace")
-                            yield {"type": "error", "text": f"The translator could not run: {msg}"}
-                            return
-                        async for line in r.aiter_lines():
-                            if not line.startswith("data: ") or line.strip() == "data: [DONE]":
-                                continue
-                            try:
-                                delta = json.loads(line[6:])["choices"][0]["delta"].get("content")
-                            except Exception:
-                                delta = None
-                            if delta:
-                                full += delta
-                                yield {"type": "token", "text": delta}
+                    engine_used = "gemma"
+                    if not img and not audio and online.wanted(t_engine, ask_config()) and await asyncio.get_running_loop().run_in_executor(POOL, online.reachable):
+                        reason = ""
+                        try:
+                            async for piece in online.stream_chat(messages, 1500, ask_config()):
+                                full += piece
+                                yield {"type": "token", "text": piece}
+                            if not full.strip(): reason = "empty answer"
+                        except online.OnlineError as ex:
+                            reason = str(ex) or "error"
+                        if reason:
+                            print(f"translate: Grok fallback to local model: {reason}", flush=True)
+                            if full: yield {"type": "reset"}
+                            full = ""
+                            yield {"type": "fallback", "reason": reason[:160], "text": "Grok didn't answer, so the offline AI is translating…"}
+                        else:
+                            engine_used = "grok"
+                    if engine_used == "gemma":
+                        body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0.2, "stream": True}
+                        async with client.stream("POST", f"{LLM}/v1/chat/completions", json=body, timeout=900) as r:
+                            if r.status_code >= 400:
+                                err = await r.aread()
+                                try:
+                                    msg = json.loads(err).get("error", {}).get("message") or err.decode()[:300]
+                                except Exception:
+                                    msg = (err or b"")[:300].decode("utf-8", "replace")
+                                yield {"type": "error", "text": f"The translator could not run: {msg}"}
+                                return
+                            async for line in r.aiter_lines():
+                                if not line.startswith("data: ") or line.strip() == "data: [DONE]":
+                                    continue
+                                try:
+                                    delta = json.loads(line[6:])["choices"][0]["delta"].get("content")
+                                except Exception:
+                                    delta = None
+                                if delta:
+                                    full += delta
+                                    yield {"type": "token", "text": delta}
             original, translation = ("", full.strip())
             if img or audio:
                 original, translation = _parse_photo_translation(full)
@@ -1084,6 +1132,7 @@ async def translate(request: Request):
                 "rtl": target in RTL_LANGS,
                 "photo": bool(img),
                 "voice": bool(audio),
+                "engine": engine_used,
             }
         except Exception as ex:
             yield {"type": "error", "text": f"Something went wrong: {type(ex).__name__}. Please try again."}
@@ -1101,6 +1150,8 @@ async def translate(request: Request):
         async for ev in run():
             if ev.get("type") == "token":
                 tokens.append(ev.get("text") or "")
+            elif ev.get("type") == "reset":
+                tokens.clear()
             elif ev.get("type") == "done":
                 final = ev
             elif ev.get("type") == "error":
@@ -1118,6 +1169,7 @@ async def translate(request: Request):
             "rtl": target in RTL_LANGS,
             "photo": bool(img),
             "voice": bool(audio),
+            "engine": final.get("engine"),
         })
 
     async def stream():

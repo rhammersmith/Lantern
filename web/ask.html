@@ -36,6 +36,9 @@
       <button type="button">How do I start a fire without matches?</button>
       <button type="button">Someone was stung by a bee and their throat is swelling</button>
     </div>
+    <p class="note hidden" id="enginebox"><label for="engine">Answers:</label>
+      <select id="engine"><option value="auto">Auto: Grok online when there's internet, else offline</option><option value="offline">Offline only</option></select><br>
+      <span class="small muted">Online mode sends your question and the matching library excerpts to xAI. Photos always stay on this device.</span></p>
   </form>
 
   <div class="card hidden" id="out" aria-live="polite">
@@ -79,6 +82,21 @@ function startQueuePoll(id) {
   setInterval(poll, 3000);
 }
 startQueuePoll("qstatus");
+// Optional Grok online mode: only shown when the box has a Grok API key and allows it.
+(async () => {
+  try {
+    const s = await (await fetch('/api/online')).json();
+    if (s.configured && s.mode === 'auto') {
+      $('engine').value = localStorage.getItem('lantern.engine') === 'offline' ? 'offline' : 'auto';
+      $('engine').onchange = () => localStorage.setItem('lantern.engine', $('engine').value);
+      $('enginebox').classList.remove('hidden');
+    }
+  } catch (e) {}
+})();
+const DISCLAIMER = {
+  gemma: 'This answer was written by a small offline AI (Gemma) from the sources above. It can make mistakes. Check the sources, especially for medicine, food and safety.',
+  grok: 'This answer was written online by Grok (xAI) from the library sources above. It can make mistakes. Check the sources, especially for medicine, food and safety.'
+};
 let file = null, pickStarted = 0;
 function setFile(f) {
   file = f || null;
@@ -155,9 +173,9 @@ $('f').onsubmit = async e => {
     $('supnote').innerHTML = `🧰 <b>Nearby places:</b> the <a href="/supplies/?q=${encodeURIComponent(item || q)}">Places page</a> lists stores near you that usually carry ${esc(item || 'this')}, with directions. It opens right away.`;
   }
   $('supnote').classList.toggle('hidden', !sup);
-  const fd = new FormData(); fd.append('question', q); if (file) fd.append('photo', file, file.name || 'photo.jpg');
+  const fd = new FormData(); fd.append('question', q); if (!$('enginebox').classList.contains('hidden')) fd.append('engine', $('engine').value); if (file) fd.append('photo', file, file.name || 'photo.jpg');
   if (file) $('state').innerHTML = `<span class="spinner"></span>Uploading photo (${(file.size / 1e6).toFixed(1)} MB)…`;
-  let text = '';
+  let text = '', engineLabel = '';
   try {
     const r = await fetch('/api/ask', { method: 'POST', body: fd });
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'The box could not answer right now.'); }
@@ -180,7 +198,10 @@ $('f').onsubmit = async e => {
           $('moredet').classList.toggle('hidden', !ev.more.length);
         }
         else if (ev.type === 'token') { if (!text) showWork('Writing the answer…'); text += ev.text; $('answer').innerHTML = render(text); }
-        else if (ev.type === 'done') { stopTick(); $('state').textContent = `Answered in ${ev.seconds} s`; }
+        else if (ev.type === 'engine') { engineLabel = ev.label; $('disclaimer').textContent = DISCLAIMER[ev.engine] || DISCLAIMER.gemma; }
+        else if (ev.type === 'reset') { text = ''; $('answer').innerHTML = ''; }
+        else if (ev.type === 'fallback') showWork(ev.text);
+        else if (ev.type === 'done') { stopTick(); $('state').innerHTML = `Answered in ${ev.seconds} s` + (engineLabel ? ` · <span class="engine">Answered by ${esc(engineLabel)}</span>` : ''); }
         else if (ev.type === 'error') { stopTick(); $('state').textContent = ev.text; }
       }
     }

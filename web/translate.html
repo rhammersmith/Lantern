@@ -469,7 +469,7 @@ $('go').onclick = async () => {
   const isPhoto = !!file;
   let raw = '';
   try {
-    const r = await fetch('/api/translate', { method: 'POST', body: fd });
+    const r = await fetch('/api/translate' + (localStorage.getItem('lantern.engine') === 'offline' ? '?engine=offline' : ''), { method: 'POST', body: fd });
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'The box could not translate right now.'); }
     const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '';
     while (true) {
@@ -482,6 +482,8 @@ $('go').onclick = async () => {
         const ev = JSON.parse(chunk.slice(6));
         if (ev.type === 'queue') { stopTick(); $('state').innerHTML = `<span class="spinner"></span>You're #${ev.position} in line`; }
         else if (ev.type === 'status') showWork('Working…');
+        else if (ev.type === 'reset') { raw = ''; $('answer').textContent = ''; }
+        else if (ev.type === 'fallback') showWork(ev.text);
         else if (ev.type === 'token') {
           raw += ev.text;
           const parsed = parseLabeled(raw);
@@ -505,7 +507,7 @@ $('go').onclick = async () => {
           }
           lastTranslation = ev.translation || ev.text || raw;
           $('answer').textContent = lastTranslation;
-          $('state').textContent = `Translated in ${ev.seconds} s`;
+          $('state').textContent = `Translated in ${ev.seconds} s` + (ev.engine === 'grok' ? ' · by Grok (online; the text was sent to xAI)' : ev.engine ? ' · offline (Gemma)' : '');
         } else if (ev.type === 'error') {
           stopTick();
           $('state').textContent = ev.text;

@@ -16,6 +16,12 @@ search and ranking, the web app, the LLM queue, the admin bot, service and
 firewall configuration, and the library catalog. It does **not** include the
 ZIM files, PDFs, search databases, or model weights.
 
+> **Lantern Portable** — a Windows thumb-drive edition of Lantern: no install,
+> just unzip to an exFAT drive and run `Lantern.exe`. It includes the library,
+> a ZIM downloader, Ask/Translate, routes, Places, and Preparedness Coach.
+> Repo: [rhammersmith/lantern-portable](https://github.com/rhammersmith/lantern-portable) ·
+> [Latest release](https://github.com/rhammersmith/lantern-portable/releases/latest)
+
 ## What it does
 
 - **Library** — [Kiwix](https://kiwix.org) serves a catalog of free and

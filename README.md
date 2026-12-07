@@ -22,6 +22,28 @@ ZIM files, PDFs, search databases, or model weights.
 > Repo: [rhammersmith/lantern-portable](https://github.com/rhammersmith/lantern-portable) ·
 > [Latest release](https://github.com/rhammersmith/lantern-portable/releases/latest)
 
+<p align="center">
+  <img src="assets/screenshots/home.png" alt="Lantern home page" width="49%">
+  <img src="assets/screenshots/routes.png" alt="Offline driving route on the California map" width="49%">
+</p>
+<p align="center">
+  <img src="assets/screenshots/ask-grok-phone.png" alt="Ask: a cited answer, labeled with the engine that wrote it" width="24%">
+  <img src="assets/screenshots/coach-gaps-phone.png" alt="Preparedness Coach: prioritized gap list for a sample household" width="24%">
+  <img src="assets/screenshots/library.png" alt="Offline library (Kiwix)" width="49%">
+</p>
+<p align="center"><sub>Real pages from the box (Coach shows a sample household). Ask: phone width, answered by Grok in online mode with the same library sources and citations.</sub></p>
+
+## Built with Grok
+
+- **Built with Grok Build and Grok Bot.** Starting 26 November 2026, the software, setup scripts, content
+  curation, tests and documentation in this repository were written and run on the Pi by Grok (Grok Build and
+  a Grok Bot agent working over SSH), with the owner directing and approving each step.
+  [Lantern Portable](https://github.com/rhammersmith/lantern-portable) was built the same way.
+- **The Grok API powers the admin bot** (tool calling with Confirm cards for risky actions) and the
+  **optional online mode for Ask and Translate** (see [Optional: Grok online mode](#optional-grok-online-mode)).
+- **Gemma runs everything offline.** Gemma 4 E4B on llama.cpp answers on the device, and it is the automatic
+  fallback whenever no Grok key is set or the internet is down.
+
 ## What it does
 
 - **Library** — [Kiwix](https://kiwix.org) serves a catalog of free and
@@ -33,7 +55,9 @@ ZIM files, PDFs, search databases, or model weights.
   model (via [llama.cpp](https://github.com/ggerganov/llama.cpp) `llama-server`)
   writes a cited answer. You can attach a photo: the same model describes it,
   then the library is searched. Quick reference cards lead some first-aid and
-  safety answers.
+  safety answers. With an optional Grok API key and internet, Grok can write
+  the answer from the same sources instead, with automatic fallback to Gemma
+  (see [Optional: Grok online mode](#optional-grok-online-mode)).
 - **Vision** — Gemma 4 looks at photos on Ask (what is this, then a cited
   answer) and on Translate (read the visible text, then translate it). See
   [Vision](#vision).
@@ -123,6 +147,39 @@ and the tailnet publish of the admin bot):
 Internal paths and systemd unit names on the box keep the historical
 `/srv/prepper` and `prepper-*` prefixes. They are install locations, not
 the public name of the project.
+
+## Optional: Grok online mode
+
+Lantern is built to work with no internet. If a Grok API key is configured, Ask and Translate can let
+[Grok](https://docs.x.ai) write the answer while the box is online. It is **off unless a key is configured**.
+
+- **Same retrieval.** Lantern still searches its own library, quick-reference cards and PDF index, and sends
+  Grok the same numbered excerpts, so answers keep the same sources and `[1]` citations. Only the writing step
+  goes online. Photos and voice memos always stay on the device and use Gemma.
+- **Same safety rules.** Grok gets Ask's system prompt plus extra rules: no doses, powder charges or wild-plant
+  edibility calls unless they are in an excerpt, and quick-reference cards lead.
+- **Automatic fallback.** Before each answer, Lantern opens a TCP connection to the API host with a 3 s timeout
+  (the result is cached for 30 s). If there is no key, no internet, no first output within 45 s, a stream over
+  120 s, or any HTTP error, the local Gemma model answers instead. Any partial Grok text is cleared first.
+- **You can see which engine answered.** Ask shows *Answered by Grok (online)* or *Answered by Gemma (offline)*,
+  and Translate notes the engine too. When online mode is available, the Ask page shows an **Answers: Auto /
+  Offline only** toggle. The choice is saved per device, and Translate follows it.
+- **Privacy:** online mode sends your question and the matching library excerpts to xAI. Turn it off box-wide
+  with `"online_mode": "offline"` in `ask/ask_config.json`, which is read on every request.
+
+Configuration (read on every request, no restart):
+
+| Setting | Where | Default |
+|---|---|---|
+| API key | `XAI_API_KEY` in the environment, or in `/etc/prepper-agent.env` (the admin bot's file; change the path with `LANTERN_GROK_ENV_FILE`) | none, so online mode is off |
+| Mode | `online_mode` in `ask/ask_config.json`: `auto` or `offline` | `auto` |
+| Model | `grok_model` in `ask/ask_config.json` | `grok-4.7` (xAI's recommended chat model, December 2026) |
+
+The web backend reads the key file, so the user that runs it needs read access (for example `root:<service group>`,
+mode `0640`). It uses xAI's OpenAI-compatible `POST https://api.x.ai/v1/chat/completions` with streaming.
+`GET /api/online` reports whether a key is set, the mode, the model and whether the API is reachable. It never
+returns the key. The test harness runs offline by default (`tests/run_tests.sh --engine offline`). Pass
+`--engine auto` to include Grok.
 
 ## Vision
 
@@ -383,10 +440,11 @@ account that runs the services.
    `prepper-hotspot` on `wlan0` at `10.42.0.1`. Choose your own SSID and
    passphrase; they are not stored in this repository. The Wi-Fi watchdog
    unit brings the AP back up if the onboard chip drops out of AP mode.
-6. **Secrets** — Copy `.env.example` to `/etc/prepper-agent.env` (mode
-   0600) and set `XAI_API_KEY` if you want the admin bot to use Grok.
-   Without a key, or when the API is unreachable, it uses local Gemma
-   through llmgate. Do not put passwords or tokens in the tree.
+6. **Secrets** — Copy `.env.example` to `/etc/prepper-agent.env` (owner
+   root, group of the service user, mode 0640) and set `XAI_API_KEY` if you
+   want the admin bot, and optionally Ask/Translate online mode, to use Grok.
+   Without a key, or when the API is unreachable, both use local Gemma.
+   Do not put passwords or tokens in the tree.
 7. **Start** — `systemctl enable --now` the `prepper-*` units and nginx.
    Check `scripts/usr-local/bin/prepper-status`. On first boot, confirm
    the hotspot, `/library/`, Ask, and `/admin` (after login).

@@ -658,7 +658,7 @@ async def ask(question: str = Form(""), photo: UploadFile | None = File(None), e
                         else:
                             print(f"ask: Grok fallback to local model: {reason}", flush=True)
                             if sent: yield sse({"type": "reset"})
-                            yield sse({"type": "fallback", "reason": reason[:160], "text": "Grok didn't answer, so the offline AI is writing it…"})
+                            yield sse({"type": "fallback", "reason": reason.split(":")[0][:40], "text": "Grok didn't answer, so the offline AI is writing it…"})
                     if engine_used == "gemma":
                         yield sse({"type": "engine", "engine": "gemma", "label": "Gemma (offline)"})
                         for attempt in (0, 1):
@@ -1090,7 +1090,7 @@ async def translate(request: Request):
                             print(f"translate: Grok fallback to local model: {reason}", flush=True)
                             if full: yield {"type": "reset"}
                             full = ""
-                            yield {"type": "fallback", "reason": reason[:160], "text": "Grok didn't answer, so the offline AI is translating…"}
+                            yield {"type": "fallback", "reason": reason.split(":")[0][:40], "text": "Grok didn't answer, so the offline AI is translating…"}
                         else:
                             engine_used = "grok"
                     if engine_used == "gemma":

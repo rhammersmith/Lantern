@@ -1,3 +1,11 @@
+# Lantern tests
+
+Unit tests (no live box required):
+
+    python3 -m pytest -q tests/test_diagrams.py tests/test_chat.py tests/test_chat_markdown.py
+
+`test_diagrams.py` uses headless Chrome to check SVG sanitizing, Mermaid/SVG fences, and diagram rendering.
+
 # Lantern test harness
 
 A fixed set of 24 questions (`questions.json`) run against the real endpoints on the box:

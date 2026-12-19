@@ -58,12 +58,17 @@ ZIM files, PDFs, search databases, or model weights.
   safety answers. With an optional Grok API key and internet, Grok can write
   the answer from the same sources instead, with automatic fallback to Gemma
   (see [Optional: Grok online mode](#optional-grok-online-mode)).
+- **Chat** — A multi-turn conversation at `/chat.html` with the same local
+  model. Attach a photo, PDF, or text file, and optionally search the library
+  once. Fenced `mermaid` and `svg` blocks render as diagrams on the box
+  (bundled Mermaid, no CDN). Invalid diagrams fall back to the source.
+  Ask uses the same offline renderer when an answer includes those fences.
 - **Vision** — Gemma 4 looks at photos on Ask (what is this, then a cited
   answer) and on Translate (read the visible text, then translate it). See
   [Vision](#vision).
 - **Translation** — The `/translate` page turns typed text, a photo of text,
   or a short voice memo into one of 20 languages, offline, using the same
-  Gemma model. Ask and Translate share the one-job AI queue. See
+  Gemma model. Ask, Chat, and Translate share the one-job AI queue. See
   [Translation](#translation).
 - **Audio** — Translate can transcribe and then translate a short voice memo
   or a live recording (HTTPS only). There is no separate speech-to-text or
@@ -387,7 +392,7 @@ Preparedness Coach gap list, and read box health. It is reachable only from the 
 ## Repository layout
 
 ```
-ask/                 Ask backend (app.py, retrieve.py)
+ask/                 Ask and Chat backend (app.py, chat.py, retrieve.py)
 web/                 Front end, guides, vendor JS, books catalog
 agent/               Admin bot, helpers, recipes, llmgate
 index/               PDF index builders
@@ -543,4 +548,5 @@ publishers or the Kiwix mirrors.
 ## License
 
 MIT. See [LICENSE](LICENSE). Third-party front-end libraries (MapLibre GL,
-pmtiles) and the content listed above remain under their own licenses.
+pmtiles, Mermaid 13.0.0 in `web/vendor/`) and the content listed above remain
+under their own licenses. Mermaid is MIT; see `web/vendor/MERMAID-LICENSE.txt`.

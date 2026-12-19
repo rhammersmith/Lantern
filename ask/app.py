@@ -16,6 +16,7 @@ import pillow_heif
 import retrieve
 import addrsearch
 import online   # optional Grok online mode (off unless a key is configured)
+import chat
 
 pillow_heif.register_heif_opener()
 app = FastAPI(title="Lantern")
@@ -85,16 +86,16 @@ def _trim_for_thinking(sources, cap):
     return out
 
 # ---------------------------------------------------------------- AI queue (one job at a time)
-# Ask and Translate (text, photo, or voice) share this single lock/slot.
+# Ask, Chat and Translate (text, photo, or voice) share this single lock/slot.
 _lock = asyncio.Lock()
 _waiting = 0
 _pending = []          # (ticket, kind) waiting to start, in order
 _ticket = 0
-_job_kind = None       # "ask" | "translate" | "translate-photo" | "voice"
+_job_kind = None       # "ask" | "chat" | "translate" | "translate-photo" | "voice"
 _job_started = None
-_avg = {"ask": 110.0, "translate": 60.0, "translate-photo": 120.0, "voice": 30.0}
-_avg_n = {"ask": 0, "translate": 0, "translate-photo": 0, "voice": 0}
-_KIND_LABEL = {"ask": "Ask", "translate": "Translate", "translate-photo": "Photo translate", "voice": "Voice translate"}
+_avg = {"ask": 110.0, "chat": 40.0, "translate": 60.0, "translate-photo": 120.0, "voice": 30.0}
+_avg_n = {"ask": 0, "chat": 0, "translate": 0, "translate-photo": 0, "voice": 0}
+_KIND_LABEL = {"ask": "Ask", "chat": "Chat", "translate": "Translate", "translate-photo": "Photo translate", "voice": "Voice translate"}
 
 def _queue_join(kind):
     """Mark a job as waiting. Returns a ticket used for position and leave."""
@@ -1342,3 +1343,5 @@ def captive_accept(request: Request):
 def captive_status(request: Request):
     ip = _ip(request)
     return {"accepted": _accepted(ip), "on_hotspot": ip.startswith("10.42.0.")}
+
+chat.install(app, globals())

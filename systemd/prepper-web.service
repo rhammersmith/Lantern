@@ -1,5 +1,5 @@
 [Unit]
-Description=Lantern web backend (Ask, places, routes)
+Description=Lantern web backend (Ask, Chat, places, routes)
 After=network.target prepper-kiwix.service prepper-llm.service prepper-routing.service
 [Service]
 User=BOX_USER

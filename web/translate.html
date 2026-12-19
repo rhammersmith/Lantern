@@ -81,7 +81,7 @@ const $ = id => document.getElementById(id);
 const MAX_AUDIO_SECS = 30;
 const MAX_AUDIO_BYTES = 5 * 1024 * 1024;
 
-const KIND_LABEL = {ask:"Ask", translate:"Translate", "translate-photo":"Photo translate", voice:"Voice translate"};
+const KIND_LABEL = {ask:"Ask", chat:"Chat", translate:"Translate", "translate-photo":"Photo translate", voice:"Voice translate"};
 function fmtEst(secs) {
   secs = Math.max(0, Math.round(Number(secs) || 0));
   if (secs < 45) return "about " + Math.max(5, secs) + " s";

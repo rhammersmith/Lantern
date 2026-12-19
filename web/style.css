@@ -83,6 +83,18 @@ select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .outbox[dir=rtl], textarea[dir=rtl] { text-align: right; }
 
 .qstatus { font-size: 14.5px; color: var(--muted); margin: 0 0 14px; min-height: 1.4em; }
+.diagram { margin: 10px 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
+.diagram-bar { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; background: var(--chip); font-size: 13px; color: var(--muted); }
+.diagram-bar span { margin-right: auto; }
+.diagram-bar button { min-height: 32px; padding: 4px 10px; font-size: 13px; border-radius: 8px; }
+.diagram-view { padding: 10px; overflow: auto; max-height: 70vh; }
+.diagram-view svg { display: block; max-width: 100%; width: auto; height: auto; margin: 0 auto; }
+.diagram-src { margin: 0; padding: 10px 12px; overflow-x: auto; font: 13.5px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; border-top: 1px solid var(--line); white-space: pre-wrap; }
+.code { margin: 8px 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.code .bar { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; background: var(--chip); font-size: 13px; color: var(--muted); }
+.code .bar span { margin-right: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.code .bar button { min-height: 32px; padding: 4px 10px; font-size: 13px; border-radius: 8px; }
+.code pre { margin: 0; padding: 10px 12px; overflow-x: auto; font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--card); }
 /* Lantern logo */
 header.top img.logo { width: 28px; height: 28px; border-radius: 7px; display: block; background: none; }
 .hero-logo { display: block; margin: 4px auto 0; width: 180px; height: 180px; border-radius: 24px; }

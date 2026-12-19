@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ask · Lantern</title>
 <link rel="stylesheet" href="/style.css">
+<script src="/vendor/mermaid.min.js"></script>
+<script src="/diagrams.js"></script>
 <link rel="icon" href="/favicon.ico" sizes="32x32 16x16">
 <link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -54,7 +56,7 @@
 <script>
 const $ = id => document.getElementById(id);
 
-const KIND_LABEL = {ask:"Ask", translate:"Translate", "translate-photo":"Photo translate", voice:"Voice translate"};
+const KIND_LABEL = {ask:"Ask", chat:"Chat", translate:"Translate", "translate-photo":"Photo translate", voice:"Voice translate"};
 function fmtEst(secs) {
   secs = Math.max(0, Math.round(Number(secs) || 0));
   if (secs < 45) return "about " + Math.max(5, secs) + " s";
@@ -128,7 +130,7 @@ $('clear').onclick = () => { setFile(null); $('cam').value = ''; $('pick').value
 for (const b of $('examples').querySelectorAll('button')) b.onclick = () => { $('q').value = b.textContent; $('f').requestSubmit(); };
 
 const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function render(md) {
+function renderText(md) {
   const lines = esc(md).split('\n'); let html = '', list = null;
   const inline = t => t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(?<!\*)\*(?!\s)(.+?)\*(?!\*)/g, '<i>$1</i>')
                        .replace(/\[(\d{1,2}(?:\s*,\s*\d{1,2})*)\]/g, (m, g) => g.split(/\s*,\s*/).map(n => '<sup><a href="#src-' + n + '">' + n + '</a></sup>').join(''));
@@ -146,6 +148,24 @@ function render(md) {
   }
   if (list) html += `</${list}>`;
   return html;
+}
+function render(md, streaming) {
+  if (!window.LanternDiagrams) return renderText(md);
+  let html = '';
+  for (const part of LanternDiagrams.parseFences(md)) {
+    if (part.type === 'text') { html += renderText(part.text); continue; }
+    const open = streaming && !part.closed;
+    if (!open && LanternDiagrams.shouldRenderDiagram(part, streaming)) {
+      html += `<div class="diagram" data-kind="${esc(part.lang)}"><pre class="diagram-src">${esc(part.code)}</pre></div>`;
+    } else {
+      html += `<div class="code"><div class="bar"><span>${esc(part.lang || 'code')}${open ? ' · writing…' : ''}</span></div><pre>${esc(part.code)}</pre></div>`;
+    }
+  }
+  return html;
+}
+async function showAnswer(md, streaming) {
+  $('answer').innerHTML = render(md, streaming);
+  if (window.LanternDiagrams) await LanternDiagrams.hydrate($('answer'));
 }
 function srcLabel(s) { return `${esc(s.title)}${s.page ? ' (p. ' + s.page + ')' : ''}`; }
 
@@ -197,11 +217,11 @@ $('f').onsubmit = async e => {
           $('morelist').innerHTML = ev.more.map(s => `<li><a href="${s.link}" target="_blank">${srcLabel(s)}</a> <span class="muted">· ${esc(s.book)}</span></li>`).join('');
           $('moredet').classList.toggle('hidden', !ev.more.length);
         }
-        else if (ev.type === 'token') { if (!text) showWork('Writing the answer…'); text += ev.text; $('answer').innerHTML = render(text); }
+        else if (ev.type === 'token') { if (!text) showWork('Writing the answer…'); text += ev.text; showAnswer(text, true); }
         else if (ev.type === 'engine') { engineLabel = ev.label; $('disclaimer').textContent = DISCLAIMER[ev.engine] || DISCLAIMER.gemma; }
         else if (ev.type === 'reset') { text = ''; $('answer').innerHTML = ''; }
         else if (ev.type === 'fallback') showWork(ev.text);
-        else if (ev.type === 'done') { stopTick(); $('state').innerHTML = `Answered in ${ev.seconds} s` + (engineLabel ? ` · <span class="engine">Answered by ${esc(engineLabel)}</span>` : ''); }
+        else if (ev.type === 'done') { stopTick(); showAnswer(text, false); $('state').innerHTML = `Answered in ${ev.seconds} s` + (engineLabel ? ` · <span class="engine">Answered by ${esc(engineLabel)}</span>` : ''); }
         else if (ev.type === 'error') { stopTick(); $('state').textContent = ev.text; }
       }
     }

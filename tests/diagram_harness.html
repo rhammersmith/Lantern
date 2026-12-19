@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>diagram tests</title>
+</head>
+<body>
+<pre id="out">running</pre>
+<script src="../web/vendor/mermaid.min.js"></script>
+<script src="../web/diagrams.js"></script>
+<script>
+const results = [];
+function check(name, cond, detail) {
+  results.push({name, ok: !!cond, detail: detail || ""});
+}
+function has(hay, needle) { return String(hay || "").toLowerCase().includes(String(needle).toLowerCase()); }
+
+(async () => {
+  try {
+    const D = window.LanternDiagrams;
+    check("diagrams loaded", !!D);
+
+    const valid = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 20"><rect x="1" y="1" width="38" height="18" fill="#2f6b4f"/><text x="4" y="14" fill="#ffffff">OK</text></svg>';
+    const clean = D.sanitizeSvg(valid);
+    check("valid svg preserved", clean && has(clean, "<rect") && has(clean, "viewBox") && has(clean, "OK"), clean);
+    check("sanitizer keeps natural svg size", clean && !/max-width:\s*100%/i.test(clean), clean);
+
+    const xss = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 10 10" onload="alert(1)">
+      <script>alert(1)<\/script>
+      <iframe src="https://evil.example"></iframe>
+      <object data="https://evil.example"></object>
+      <embed src="https://evil.example"></embed>
+      <foreignObject><body xmlns="http://www.w3.org/1999/xhtml"><img src="x" onerror="alert(1)"/></body></foreignObject>
+      <link rel="stylesheet" href="https://evil.example/x.css"></link>
+      <meta charset="utf-8"></meta>
+      <circle cx="5" cy="5" r="4" onclick="alert(1)"></circle>
+      <image href="https://evil.example/x.png"></image>
+      <use xlink:href="https://evil.example/x.svg#a"></use>
+      <rect width="10" height="10" style="background:url(https://evil.example/x.png); fill:url(javascript:alert(1))"></rect>
+      <rect width="8" height="8" fill="#123456"></rect>
+    </svg>`;
+    const stripped = D.sanitizeSvg(xss) || "";
+    check("xss script stripped", !has(stripped, "<script") && !has(stripped, "alert(1)"), stripped);
+    check("xss iframe stripped", !has(stripped, "<iframe"), stripped);
+    check("xss object stripped", !has(stripped, "<object"), stripped);
+    check("xss embed stripped", !has(stripped, "<embed"), stripped);
+    check("xss foreignObject stripped", !has(stripped, "foreignobject"), stripped);
+    check("xss link stripped", !has(stripped, "<link"), stripped);
+    check("xss meta stripped", !has(stripped, "<meta"), stripped);
+    check("xss handlers stripped", !has(stripped, "onload") && !has(stripped, "onclick") && !has(stripped, "onerror"), stripped);
+    check("xss javascript url stripped", !has(stripped, "javascript:"), stripped);
+    const dataSvg = D.sanitizeSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><image href="data:image/svg+xml,abc"/><circle cx="0.5" cy="0.5" r="0.4"/></svg>') || "";
+    check("xss data url stripped", dataSvg && !has(dataSvg, "data:") && has(dataSvg, "circle"), dataSvg);
+    check("xss external href stripped", !has(stripped, "https://evil.example"), stripped);
+    check("valid shape kept after xss", has(stripped, "#123456") || has(stripped, "123456"), stripped);
+    check("unparsable svg rejected", D.sanitizeSvg("not svg at all") === null);
+
+    const fences = D.parseFences("Intro\n```mermaid\nflowchart LR\nA-->B\n```\n```svg\n" + valid + "\n```\n");
+    const kinds = fences.filter(p => p.type === "fence").map(p => p.lang + ":" + p.closed);
+    check("closed mermaid and svg fences", kinds.join(",") === "mermaid:true,svg:true", kinds.join(","));
+
+    const partial = D.parseFences("Wait\n```mermaid\nflowchart LR\nA-->");
+    const open = partial.find(p => p.type === "fence");
+    check("streaming open fence stays closed=false", open && open.lang === "mermaid" && open.closed === false, JSON.stringify(open));
+    check("open fence is not rendered", !D.shouldRenderDiagram(open, true));
+    check("closed mermaid is rendered", D.shouldRenderDiagram({type:"fence", lang:"mermaid", code:"flowchart LR\nA-->B", closed:true}, true));
+    check("python fence is not a diagram", !D.shouldRenderDiagram({type:"fence", lang:"python", code:"print(1)", closed:true}, false));
+
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    host.innerHTML = '<div class="diagram" data-kind="svg"><pre class="diagram-src">' + valid.replace(/</g, "&lt;") + "</pre></div>";
+    await D.hydrate(host);
+    check("svg hydrates to inline svg", !!host.querySelector(".diagram-view svg") && !!host.querySelector("[data-diagram-dl]"), host.innerHTML);
+    check("svg source toggle exists", !!host.querySelector("[data-diagram-src]"));
+
+    const bad = document.createElement("div");
+    document.body.appendChild(bad);
+    bad.innerHTML = '<div class="diagram" data-kind="mermaid"><pre class="diagram-src">this is not a diagram {{</pre></div>';
+    await D.hydrate(bad);
+    check("invalid mermaid falls back to source", bad.querySelector(".diagram-fallback") && has(bad.textContent, "this is not a diagram"), bad.innerHTML);
+
+    const good = document.createElement("div");
+    document.body.appendChild(good);
+    good.innerHTML = '<div class="diagram" data-kind="mermaid"><pre class="diagram-src">flowchart LR\n  A[Start] --> B[Done]</pre></div>';
+    await D.hydrate(good);
+    const drawn = good.querySelector(".diagram-view svg");
+    check("valid mermaid renders svg", !!drawn && !good.querySelector(".diagram-fallback"), good.innerHTML.slice(0, 400));
+  } catch (err) {
+    check("harness exception", false, String(err && err.stack || err));
+  }
+  const failed = results.filter(r => !r.ok);
+  document.getElementById("out").textContent = JSON.stringify({ok: failed.length === 0, failed, results}, null, 2);
+  document.title = failed.length ? "FAIL" : "PASS";
+})();
+</script>
+</body>
+</html>

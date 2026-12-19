@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat · Lantern</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="/favicon.ico" sizes="32x32 16x16">
+<link rel="icon" type="image/png" href="/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  .log { display: flex; flex-direction: column; gap: 12px; margin: 12px 0 8px; }
+  .msg { max-width: 92%; border-radius: 14px; padding: 10px 14px; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); overflow-wrap: anywhere; }
+  .msg.user { align-self: flex-end; background: var(--chip); border-color: transparent; }
+  .msg.bot { align-self: flex-start; width: 92%; }
+  .msg .who { font-size: 13px; color: var(--muted); margin-bottom: 2px; }
+  .msg p { margin: 0 0 8px; } .msg p:last-child { margin-bottom: 0; }
+  .msg ul, .msg ol { margin: 0 0 8px; padding-left: 22px; }
+  .msg hr { border: 0; border-top: 1px solid var(--line); margin: 10px 0; }
+  .msg h1, .msg h2, .msg h3 { font-size: 1.05em; margin: 8px 0 4px; }
+  .msg code { font: 14.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--chip); border-radius: 5px; padding: 1px 5px; }
+  .files { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 6px; }
+  .chipf { display: inline-flex; align-items: center; gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 13.5px; text-decoration: none; color: var(--ink); max-width: 100%; }
+  .chipf b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+  .chipf button { min-height: 24px; padding: 0 6px; border: 0; background: none; font-size: 15px; }
+  .msg .meta { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .msg .srcs { font-size: 13.5px; margin-top: 6px; } .msg .srcs a { margin-right: 8px; }
+  .composer { position: sticky; bottom: 0; background: var(--bg); padding: 8px 0 12px; border-top: 1px solid var(--line); }
+  .composer textarea { min-height: 56px; max-height: 30vh; }
+  .toggle[aria-pressed=true] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .empty { text-align: center; color: var(--muted); padding: 18px 8px; }
+</style>
+</head>
+<body>
+<header class="top"><a class="home" href="/"><img class="logo" src="/lantern-icon.png" alt="" width="28" height="28">Lantern</a><span class="where">Chat · this box</span></header>
+<main class="wrap">
+  <h1>Chat</h1>
+  <p class="lead">A back-and-forth conversation with the offline AI on this box. Good for writing, explaining, planning, diagrams and code. Attach a photo, PDF, or text file. Turn on <b>Library</b> to look facts up once.</p>
+  <p class="qstatus" id="qstatus">Ready</p>
+
+  <div class="log" id="log"></div>
+  <div class="empty" id="empty">
+    <div>Start a conversation. Examples:</div>
+    <div class="examples" id="examples" style="justify-content:center">
+      <button type="button">Help me write a checklist for a 3-day power outage</button>
+      <button type="button">Draw a flowchart for purifying creek water</button>
+      <button type="button">Explain how a solar charge controller works</button>
+      <button type="button">What's in this photo? (attach one)</button>
+    </div>
+  </div>
+
+  <form class="composer" id="f">
+    <div class="files" id="pending"></div>
+    <label for="q" class="hidden">Message</label>
+    <textarea id="q" placeholder="Message Lantern…" maxlength="8000"></textarea>
+    <input type="file" id="pick" multiple class="vh">
+    <input type="file" id="cam" accept="image/*" capture="environment" class="vh">
+    <div class="row">
+      <button type="submit" class="primary" id="go">Send</button>
+      <button type="button" class="hidden" id="stop">Stop</button>
+      <label for="pick" class="btn" role="button">Attach</label>
+      <label for="cam" class="btn" role="button">Photo</label>
+      <button type="button" class="toggle" id="lib" aria-pressed="false" title="Search the library once and cite it">Library</button>
+    </div>
+    <div class="row small">
+      <button type="button" id="newchat">New chat</button>
+      <button type="button" id="savechat">Save chat</button>
+      <span class="muted" id="hint">Enter sends · Shift+Enter for a new line</span>
+    </div>
+  </form>
+  <p class="note">This is an offline AI. It can be wrong, especially about facts, numbers and medicine. For those, use <a href="/ask.html">Ask</a>, which answers from the library with sources. Photos use the vision projector when that file is installed with the model. Attached files stay in a temporary folder on this box for 7 days. This chat is saved only in this browser.</p>
+</main>
+<footer><a href="/">Home</a></footer>
+<script src="/vendor/mermaid.min.js"></script>
+<script src="/diagrams.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const KEY = 'lantern.chat.v1';
+const KIND_LABEL = {ask: "Ask", chat: "Chat", translate: "Translate", "translate-photo": "Photo translate", voice: "Voice translate"};
+const EXT = {python:'py', py:'py', powershell:'ps1', ps1:'ps1', javascript:'js', js:'js', typescript:'ts', ts:'ts', json:'json',
+  html:'html', css:'css', sql:'sql', yaml:'yml', yml:'yml', toml:'toml', ini:'ini', c:'c', cpp:'cpp', 'c++':'cpp', go:'go', rust:'rs',
+  java:'java', ruby:'rb', php:'php', perl:'pl', lua:'lua', bat:'bat', csv:'csv', markdown:'md', md:'md',
+  xml:'xml', text:'txt', txt:'txt', mermaid:'mmd', svg:'svg'};
+
+let chat = load();
+let pending = [];
+let busy = false, ctrl = null;
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(chat)); } catch (e) {} }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtSize = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
+const fileUrl = f => `/api/chat/file/${encodeURIComponent(f.id)}/${encodeURIComponent(f.name)}`;
+const fileIcon = k => ({image: 'IMG', pdf: 'PDF', text: 'TXT', document: 'DOC'}[k] || 'FILE');
+
+function fmtEst(secs) { secs = Math.max(0, Math.round(+secs || 0)); if (secs < 45) return 'about ' + Math.max(5, secs) + ' s'; const m = Math.max(1, Math.round(secs / 60)); return m === 1 ? 'about 1 min' : 'about ' + m + ' min'; }
+async function poll() {
+  try {
+    const s = await (await fetch('/api/queue')).json();
+    let msg = 'Ready';
+    if (s.busy) { msg = 'Busy (' + (KIND_LABEL[s.current_kind] || 'AI') + ', ' + (s.running_secs || 0) + ' s)'; if (s.waiting > 0) msg += ', ' + s.waiting + ' waiting'; if (s.est_wait_secs > 0) msg += ', ' + fmtEst(s.est_wait_secs); }
+    $('qstatus').textContent = msg;
+  } catch (e) {}
+}
+poll(); setInterval(poll, 3000);
+
+let blockId = 0; const blocks = {};
+function inline(t) {
+  return t.replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+          .replace(/(?<![*\w])\*(?!\s)(.+?)\*(?![*\w])/g, '<i>$1</i>')
+          .replace(/\[(\d{1,2})\]/g, '<sup>[$1]</sup>');
+}
+function renderText(md) {
+  let html = '', list = null;
+  for (const raw of md.split('\n')) {
+    const l = raw.trim(); let m;
+    if (/^([-*_])\1{2,}$/.test(l)) {
+      if (list) { html += `</${list}>`; list = null; }
+      html += '<hr>';
+      continue;
+    }
+    if ((m = l.match(/^[-*•]\s+(.*)/)) || (m = l.match(/^\d+[.)]\s+(.*)/))) {
+      const tag = /^\d/.test(l) ? 'ol' : 'ul';
+      if (list !== tag) { if (list) html += `</${list}>`; html += `<${tag}>`; list = tag; }
+      html += `<li>${inline(esc(m[1]))}</li>`;
+    } else {
+      if (list) { html += `</${list}>`; list = null; }
+      if (!l) continue;
+      if ((m = l.match(/^(#{1,3})\s+(.*)/))) html += `<h${m[1].length}>${inline(esc(m[2]))}</h${m[1].length}>`;
+      else html += `<p>${inline(esc(l))}</p>`;
+    }
+  }
+  if (list) html += `</${list}>`;
+  return html;
+}
+function guessName(lang, before, n) {
+  const m = before.match(/(?:^|\n)\s*(?:\*\*)?(?:File|Filename|Save as)\s*:?\s*(?:\*\*)?\s*`?([\w.\-]+\.\w+|Dockerfile|Makefile)`?\s*(?:\*\*)?\s*$/i)
+         || before.match(/`([\w.\-]+\.(?:py|ps1|js|ts|json|html|css|sql|ya?ml|toml|ini|c|cpp|h|go|rs|java|rb|php|pl|lua|bat|csv|md|txt|xml|ino))`[^`\n]*$/i);
+  if (m) return m[1].split('/').pop();
+  const ext = EXT[(lang || '').toLowerCase()] || 'txt';
+  return `lantern-${n}.${ext}`;
+}
+function render(md, streaming) {
+  const parts = LanternDiagrams.parseFences(md);
+  let html = '', n = 0, prev = '';
+  for (const part of parts) {
+    if (part.type === 'text') { html += renderText(part.text); prev = part.text; continue; }
+    const open = streaming && !part.closed;
+    if (!open && LanternDiagrams.shouldRenderDiagram(part, streaming)) {
+      html += `<div class="diagram" data-kind="${esc(part.lang)}"><pre class="diagram-src">${esc(part.code)}</pre></div>`;
+      continue;
+    }
+    const name = guessName(part.lang, prev, ++n);
+    const id = 'b' + (++blockId); blocks[id] = {code: part.code, name};
+    html += `<div class="code"><div class="bar"><span>${esc(name)}${open ? ' · writing…' : ''}</span>` +
+            (open ? '' : `<button type="button" data-copy="${id}">Copy</button><button type="button" data-dl="${id}">Download</button>`) +
+            `</div><pre>${esc(part.code)}</pre></div>`;
+  }
+  return html;
+}
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], {type: 'application/octet-stream'}));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+document.addEventListener('click', async e => {
+  const c = e.target.closest('[data-copy]'), d = e.target.closest('[data-dl]');
+  if (c) { const b = blocks[c.dataset.copy]; try { await navigator.clipboard.writeText(b.code); c.textContent = 'Copied'; } catch (_) { c.textContent = 'Select and copy'; } setTimeout(() => c.textContent = 'Copy', 1500); }
+  if (d) { const b = blocks[d.dataset.dl]; download(b.name, b.code + '\n'); }
+});
+function fileChips(files, removable) {
+  return (files || []).map((f, i) => removable
+    ? `<span class="chipf">${fileIcon(f.kind)} <b>${esc(f.name)}</b> <span class="muted">${fmtSize(f.size)}</span><button type="button" data-rm="${i}" aria-label="Remove">x</button></span>`
+    : `<a class="chipf" href="${fileUrl(f)}" download="${esc(f.name)}" title="Download">${fileIcon(f.kind)} <b>${esc(f.name)}</b> <span class="muted">${fmtSize(f.size)}</span></a>`).join('');
+}
+function msgHtml(m, streaming) {
+  if (m.role === 'user') return `<div class="msg user">${m.files && m.files.length ? `<div class="files">${fileChips(m.files)}</div>` : ''}${renderText(m.content || '')}</div>`;
+  let meta = '';
+  if (m.sources && m.sources.length) meta += `<div class="srcs">Sources: ${m.sources.map(s => `<a href="${esc(s.link || '')}" target="_blank">[${s.n}] ${esc(s.title)}</a>`).join('')}</div>`;
+  if (m.state) meta += `<div class="meta">${m.state}</div>`;
+  else if (m.secs != null) meta += `<div class="meta">${m.engine ? esc(m.engine) + ' · ' : ''}${m.secs} s${m.cut ? ' · stopped at the length limit; say “continue” for more' : ''}${m.trimmed ? ' · older messages were left out to fit' : ''}</div>`;
+  return `<div class="msg bot"><div class="who">Lantern</div><div class="body">${render(m.content || '', streaming)}</div>${meta}</div>`;
+}
+async function hydrateLog() { await LanternDiagrams.hydrate($('log')); }
+function draw() {
+  $('log').innerHTML = chat.map(m => msgHtml(m, false)).join('');
+  $('empty').classList.toggle('hidden', chat.length > 0);
+  hydrateLog();
+}
+function drawLast(streaming) {
+  const nodes = $('log').children; const m = chat[chat.length - 1];
+  const html = msgHtml(m, streaming);
+  if (nodes.length === chat.length) nodes[nodes.length - 1].outerHTML = html; else $('log').insertAdjacentHTML('beforeend', html);
+  $('empty').classList.add('hidden');
+  hydrateLog();
+}
+function drawPending() {
+  $('pending').innerHTML = fileChips(pending, true);
+  for (const b of $('pending').querySelectorAll('[data-rm]')) b.onclick = () => { pending.splice(+b.dataset.rm, 1); drawPending(); };
+}
+draw();
+window.scrollTo(0, document.body.scrollHeight);
+
+async function upload(list) {
+  for (const f of list) {
+    if (f.size > 20e6) { alert(`${f.name} is over 20 MB.`); continue; }
+    const tmp = {id: '', name: f.name || 'photo.jpg', size: f.size, kind: 'uploading'};
+    pending.push(tmp); drawPending();
+    $('hint').textContent = `Uploading ${tmp.name}…`;
+    try {
+      const fd = new FormData(); fd.append('file', f, tmp.name);
+      const r = await fetch('/api/chat/upload', {method: 'POST', body: fd});
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'Upload failed');
+      Object.assign(tmp, j);
+      $('hint').textContent = j.kind === 'other' ? `${j.name} is attached, but Lantern can only read text, PDF, Word files and photos.` : `${j.name} attached.`;
+    } catch (err) {
+      pending.splice(pending.indexOf(tmp), 1);
+      $('hint').textContent = `${tmp.name}: ${err.message}`;
+    }
+    drawPending();
+  }
+}
+for (const id of ['pick', 'cam']) $(id).addEventListener('change', e => { upload([...e.target.files]); e.target.value = ''; });
+
+$('lib').onclick = () => { const on = $('lib').getAttribute('aria-pressed') !== 'true'; $('lib').setAttribute('aria-pressed', on); localStorage.setItem('lantern.chat.lib', on ? '1' : ''); };
+if (localStorage.getItem('lantern.chat.lib')) $('lib').setAttribute('aria-pressed', 'true');
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && matchMedia('(pointer: fine)').matches) { e.preventDefault(); $('f').requestSubmit(); } });
+for (const b of $('examples').querySelectorAll('button')) b.onclick = () => { $('q').value = b.textContent.replace(/ \(attach one\)$/, ''); $('q').focus(); };
+$('newchat').onclick = () => { if (busy) return; if (chat.length && !confirm('Start a new chat? This conversation will be cleared from this browser.')) return; chat = []; pending = []; save(); draw(); drawPending(); };
+$('savechat').onclick = () => {
+  const md = chat.map(m => (m.role === 'user' ? '## You\n\n' : '## Lantern\n\n') + (m.files && m.files.length ? m.files.map(f => `[file: ${f.name}]`).join(' ') + '\n\n' : '') + (m.content || '')).join('\n\n');
+  download(`lantern-chat-${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}.md`, md + '\n');
+};
+$('stop').onclick = () => { if (ctrl) ctrl.abort(); };
+
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  if (busy) return;
+  if (pending.some(f => f.kind === 'uploading')) { $('hint').textContent = 'Wait for the upload to finish.'; return; }
+  const text = $('q').value.trim();
+  if (!text && !pending.length) { $('q').focus(); return; }
+  chat.push({role: 'user', content: text || (pending.some(f => f.kind === 'image') ? 'What is in this photo?' : 'Please look at the attached file.'), files: pending.slice()});
+  pending = []; drawPending(); $('q').value = '';
+  const bot = {role: 'assistant', content: '', state: 'Sending…'};
+  chat.push(bot); save(); draw(); window.scrollTo(0, document.body.scrollHeight);
+  busy = true; $('go').disabled = true; $('stop').classList.remove('hidden');
+  ctrl = new AbortController();
+  const t0 = Date.now(); let label = 'Working…';
+  const tick = setInterval(() => { if (bot.state) { bot.state = `${label} ${Math.round((Date.now() - t0) / 1000)} s`; drawLast(true); } }, 1000);
+  const payload = {library: $('lib').getAttribute('aria-pressed') === 'true',
+                   messages: chat.slice(0, -1).filter(m => m.content || (m.files && m.files.length)).map(m => ({role: m.role, content: m.content, files: (m.files || []).map(f => f.id)}))};
+  try {
+    const r = await fetch('/api/chat/send', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload), signal: ctrl.signal});
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || 'The AI could not answer right now.'); }
+    const reader = r.body.getReader(); const dec = new TextDecoder(); let buf = '', last = 0;
+    while (true) {
+      const {value, done} = await reader.read(); if (done) break;
+      buf += dec.decode(value, {stream: true}); let i;
+      while ((i = buf.indexOf('\n\n')) >= 0) {
+        const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (!chunk.startsWith('data: ')) continue;
+        const ev = JSON.parse(chunk.slice(6));
+        if (ev.type === 'queue') label = `You're #${ev.position} in line…`;
+        else if (ev.type === 'status') label = ev.text;
+        else if (ev.type === 'sources') bot.sources = ev.sources;
+        else if (ev.type === 'trimmed') bot.trimmed = ev.dropped;
+        else if (ev.type === 'cut') bot.cut = true;
+        else if (ev.type === 'engine') bot.engine = ev.backend;
+        else if (ev.type === 'token') {
+          bot.content += ev.text; bot.state = '';
+          if (Date.now() - last > 120) { last = Date.now(); drawLast(true); }
+        }
+        else if (ev.type === 'done') { bot.secs = ev.seconds; bot.state = ''; }
+        else if (ev.type === 'error') { bot.state = esc(ev.text); }
+      }
+    }
+  } catch (err) {
+    bot.state = err.name === 'AbortError' ? 'Stopped.' : esc(err.message || 'Something went wrong. Please try again.');
+    if (err.name === 'AbortError' && bot.content) { bot.state = ''; bot.secs = Math.round((Date.now() - t0) / 1000); bot.content += '\n\n(stopped)'; }
+  }
+  clearInterval(tick);
+  if (bot.state && bot.state.indexOf('Sending') === 0) bot.state = 'No answer came back. Please try again.';
+  if (!bot.content && !bot.state) bot.state = 'No answer came back. Please try again.';
+  busy = false; ctrl = null; $('go').disabled = false; $('stop').classList.add('hidden');
+  save(); draw();
+  window.scrollTo(0, document.body.scrollHeight);
+};
+</script>
+</body>
+</html>
